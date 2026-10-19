@@ -7,7 +7,7 @@ const ko = {
   menuShortcuts: '바로가기',
   menuHelp: '도움말',
   menuCompact: '메뉴',
-  itemIntro: '포트폴리오 소개',
+  itemIntro: '사용 가이드',
   itemContact: '연락하기',
   itemAllProjects: '전체 프로젝트',
   itemWebsite: '웹사이트',
@@ -47,6 +47,12 @@ const ko = {
   languageTitle: '언어를 선택해주세요',
   languageContinue: '계속',
   languageBack: '뒤로',
+  guideMenu: '상단 메뉴에서 원하는 페이지와\n기능을 빠르게 찾아보세요.',
+  guideFolders: '폴더를 클릭해 프로젝트와\n디자이너 소개를 확인해 보세요.',
+  guidePlayer: '프로젝트를 미리 보고, 이미지를\n클릭해 상세 내용을 확인해 보세요.',
+  guideDock: 'Dock 아이콘을 클릭해 사용\n도구와 추가 정보를 살펴보세요.',
+  guideDone: '확인했어요',
+  guideClose: '사용 가이드 닫기',
 }
 
 const en: { [Key in keyof typeof ko]: string } = {
@@ -56,7 +62,7 @@ const en: { [Key in keyof typeof ko]: string } = {
   menuShortcuts: 'Shortcuts',
   menuHelp: 'Help',
   menuCompact: 'Menu',
-  itemIntro: 'About this portfolio',
+  itemIntro: 'Usage guide',
   itemContact: 'Contact',
   itemAllProjects: 'All projects',
   itemWebsite: 'Websites',
@@ -96,6 +102,12 @@ const en: { [Key in keyof typeof ko]: string } = {
   languageTitle: 'Choose your language',
   languageContinue: 'Continue',
   languageBack: 'Back',
+  guideMenu: 'Use the top menu to find\nthe page you want.',
+  guideFolders: 'Click a folder to see projects\nand the designer.',
+  guidePlayer: 'Preview a project, then click\nthe image for details.',
+  guideDock: 'Click a Dock icon to see\ntools and more info.',
+  guideDone: 'Got it',
+  guideClose: 'Close guide',
 }
 
 export const translations = { ko, en }

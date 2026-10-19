@@ -4,6 +4,7 @@ import { useI18n } from '../i18n/LanguageProvider'
 import './LanguageScreen.css'
 
 interface LanguageScreenProps {
+  fadeIn?: boolean
   onBack: () => void
   onContinue: (language: Language) => void
 }
@@ -11,13 +12,13 @@ interface LanguageScreenProps {
 function GlobeIcon() {
   return (
     <svg className="language-screen__globe" viewBox="0 0 48 48" aria-hidden="true">
-      <circle cx="24" cy="24" r="15" fill="none" stroke="currentColor" strokeWidth="1.2" />
-      <ellipse cx="24" cy="24" rx="6.5" ry="15" fill="none" stroke="currentColor" strokeWidth="1.2" />
+      <circle cx="24" cy="24" r="15" fill="none" stroke="currentColor" strokeWidth="1" />
+      <ellipse cx="24" cy="24" rx="6.5" ry="15" fill="none" stroke="currentColor" strokeWidth="1" />
       <path
         d="M9 24h30M11.5 17.5h25M11.5 30.5h25"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.2"
+        strokeWidth="1"
         strokeLinecap="round"
       />
     </svg>
@@ -69,13 +70,16 @@ function ForwardArrow() {
   )
 }
 
-export default function LanguageScreen({ onBack, onContinue }: LanguageScreenProps) {
+export default function LanguageScreen({ fadeIn = false, onBack, onContinue }: LanguageScreenProps) {
   const { language } = useI18n()
   const [selected, setSelected] = useState<Language>(language)
   const copy = translations[selected]
 
   return (
-    <section className="language-screen" aria-labelledby="language-title">
+    <section
+      className={`language-screen${fadeIn ? ' is-entering' : ''}`}
+      aria-labelledby="language-title"
+    >
       <button type="button" className="language-screen__back" onClick={onBack}>
         <BackArrow />
         {copy.languageBack}

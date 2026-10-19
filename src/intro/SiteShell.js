@@ -13,6 +13,7 @@ export default function SiteShell() {
     const [leaving, setLeaving] = useState(false);
     const [backTarget, setBackTarget] = useState('welcome');
     const [welcomeKey, setWelcomeKey] = useState(0);
+    const [languageFade, setLanguageFade] = useState(false);
     useEffect(() => {
         if (!leaving)
             return;
@@ -24,6 +25,7 @@ export default function SiteShell() {
         return () => window.clearTimeout(timer);
     }, [leaving]);
     const showLanguage = useCallback(() => {
+        setLanguageFade(true);
         setCover('language');
     }, []);
     const finish = useCallback((language) => {
@@ -32,6 +34,7 @@ export default function SiteShell() {
         setLeaving(true);
     }, [setLanguage]);
     const openLanguage = useCallback(() => {
+        setLanguageFade(false);
         setBackTarget('desktop');
         setLeaving(false);
         setCover('language');
@@ -42,7 +45,7 @@ export default function SiteShell() {
         setWelcomeKey((key) => key + 1);
         setCover('welcome');
     }, []);
-    return (_jsxs("div", { className: "site-shell", children: [desktopOn ? (_jsx("div", { className: `site-desktop${leaving || cover === null ? ' is-shown' : ''}`, children: _jsx(HeroKV, { onChangeLanguage: openLanguage, onReplayIntro: replayIntro }) })) : null, cover ? (_jsx("div", { className: `intro-overlay${leaving ? ' is-leaving' : ''}`, style: { backgroundImage: `url(${introImage})` }, children: cover === 'welcome' ? (_jsx(WelcomeScreen, { onDone: showLanguage }, welcomeKey)) : (_jsx(LanguageScreen, { onBack: () => {
+    return (_jsxs("div", { className: "site-shell", children: [desktopOn ? (_jsx("div", { className: `site-desktop${leaving || cover === null ? ' is-shown' : ''}`, children: _jsx(HeroKV, { onChangeLanguage: openLanguage, onReplayIntro: replayIntro }) })) : null, cover ? (_jsx("div", { className: `intro-overlay${leaving ? ' is-leaving' : ''}`, style: { backgroundImage: `url(${introImage})` }, children: cover === 'welcome' ? (_jsx(WelcomeScreen, { onDone: showLanguage }, welcomeKey)) : (_jsx(LanguageScreen, { fadeIn: languageFade, onBack: () => {
                         if (backTarget === 'desktop') {
                             setCover(null);
                             return;

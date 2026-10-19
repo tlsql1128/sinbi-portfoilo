@@ -1,16 +1,5 @@
-import { useEffect, useState, type ReactNode, type RefObject } from 'react'
-import {
-  Battery,
-  BatteryCharging,
-  BatteryFull,
-  BatteryLow,
-  BatteryMedium,
-  Cable,
-  Signal,
-  SlidersHorizontal,
-  Wifi,
-  WifiOff,
-} from 'lucide-react'
+import { useEffect, useState, type RefObject } from 'react'
+import { Cable, Signal, SlidersHorizontal, WifiOff } from 'lucide-react'
 import { useI18n } from '../../i18n/LanguageProvider'
 import type { TranslationKey } from '../../i18n/translations'
 import {
@@ -20,7 +9,7 @@ import {
 } from './useDeviceStatus'
 import './PortfolioTheme.css'
 
-type StatusPanel = 'wifi' | 'battery' | 'control'
+type StatusPanel = 'control'
 
 interface StatusClusterProps {
   openId: string | null
@@ -38,19 +27,93 @@ function applyPortfolioTheme(dark: boolean, bgEffect: boolean, brightness: numbe
   root.style.setProperty('--kv-brightness', String(brightness))
 }
 
-function BatteryIcon({ level, charging }: { level: number | null; charging: boolean | null }) {
-  if (level == null) return <Battery strokeWidth={1.75} />
-  if (charging) return <BatteryCharging strokeWidth={1.75} />
-  if (level <= 0.2) return <BatteryLow strokeWidth={1.75} />
-  if (level <= 0.55) return <BatteryMedium strokeWidth={1.75} />
-  return <BatteryFull strokeWidth={1.75} />
+const BATTERY_FILL_MAX = 20.5
+const BATTERY_FILL_CAP = 0.85
+
+function BatteryIcon({ level }: { level: number | null }) {
+  const ratio = level == null ? 0 : Math.min(BATTERY_FILL_CAP, Math.max(0, level))
+  const fillWidth = ratio === 0 ? 0 : Math.max(1.5, BATTERY_FILL_MAX * ratio)
+
+  return (
+    <svg className="menu-bar__battery" viewBox="0 0 28 13" aria-hidden="true">
+      <rect className="menu-bar__battery-shell" x="0.7" y="0.75" width="23.5" height="11.5" rx="2.45" />
+      <rect className="menu-bar__battery-cap" x="24.85" y="4.15" width="1.85" height="4.7" rx="0.75" />
+      {fillWidth > 0 ? (
+        <rect className="menu-bar__battery-fill" x="2.05" y="2.15" width={fillWidth} height="8.7" rx="1.15" />
+      ) : null}
+    </svg>
+  )
+}
+
+function useSignalBars() {
+  const [bars, setBars] = useState<2 | 3>(3)
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let timer = 0
+    let active = true
+
+    const stop = () => window.clearTimeout(timer)
+
+    const schedule = () => {
+      stop()
+      if (!active || media.matches) return
+      const wait = 5000 + Math.round(Math.random() * 3000)
+      timer = window.setTimeout(() => {
+        if (!active || media.matches) return
+        setBars((value) => (value === 3 ? 2 : 3))
+        schedule()
+      }, wait)
+    }
+
+    const onChange = () => {
+      if (media.matches) {
+        stop()
+        setBars(3)
+        return
+      }
+      schedule()
+    }
+
+    onChange()
+    media.addEventListener('change', onChange)
+    return () => {
+      active = false
+      stop()
+      media.removeEventListener('change', onChange)
+    }
+  }, [])
+
+  return bars
+}
+
+function WifiSignal() {
+  const bars = useSignalBars()
+
+  return (
+    <svg
+      className="menu-bar__wifi"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.55"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 20h.01" />
+      <path className={bars === 3 ? 'menu-bar__wifi-arc' : 'menu-bar__wifi-arc is-off'} d="M2 8.82a15 15 0 0 1 20 0" />
+      <path d="M5 12.859a10 10 0 0 1 14 0" />
+      <path d="M8.5 16.429a5 5 0 0 1 7 0" />
+    </svg>
+  )
 }
 
 function NetworkIcon({ online, type }: { online: boolean; type: string | null }) {
   if (!online || type === 'none') return <WifiOff strokeWidth={1.75} />
   if (type === 'cellular') return <Signal strokeWidth={1.75} />
   if (type === 'ethernet') return <Cable strokeWidth={1.75} />
-  return <Wifi strokeWidth={1.75} />
+  return <WifiSignal />
 }
 
 function Switch({
@@ -108,72 +171,22 @@ export default function StatusCluster({
 
   const percent = battery.supported && battery.level != null ? Math.round(battery.level * 100) : null
 
-  const renderPopover = (id: StatusPanel, label: string, content: ReactNode) =>
-    openId === id ? (
-      <div
-        ref={popoverRef}
-        id={`${baseId}-${id}`}
-        className="menu-bar__popover"
-        role="dialog"
-        aria-label={label}
-        tabIndex={-1}
-      >
-        {content}
-      </div>
-    ) : null
-
   return (
     <div className="menu-bar__right">
       <div className="menu-bar__slot menu-bar__slot--end">
-        <button
-          type="button"
-          className="menu-bar__icon-btn"
-          aria-label="Wi-Fi"
-          aria-haspopup="dialog"
-          aria-expanded={openId === 'wifi'}
-          aria-controls={`${baseId}-wifi`}
-          onClick={() => onToggle('wifi')}
-        >
+        <span className="menu-bar__icon-btn menu-bar__icon-btn--static" role="img" aria-label={netSummary}>
           <NetworkIcon online={network.online} type={network.type} />
-        </button>
-        {renderPopover(
-          'wifi',
-          'Wi-Fi',
-          <>
-            <p className="menu-bar__popover-title">Wi-Fi</p>
-            <p className="menu-bar__note">{netSummary}</p>
-            <p className="menu-bar__note">{t('netDetail')}</p>
-          </>,
-        )}
+        </span>
       </div>
 
       <div className="menu-bar__slot menu-bar__slot--end">
-        <button
-          type="button"
-          className="menu-bar__icon-btn"
+        <span
+          className="menu-bar__icon-btn menu-bar__icon-btn--static"
+          role="img"
           aria-label={percent != null ? `${t('batteryTitle')} ${percent}%` : t('batteryTitle')}
-          aria-haspopup="dialog"
-          aria-expanded={openId === 'battery'}
-          aria-controls={`${baseId}-battery`}
-          onClick={() => onToggle('battery')}
         >
-          <BatteryIcon level={battery.level} charging={battery.charging} />
-          {percent != null ? <span className="menu-bar__battery-level">{percent}%</span> : null}
-        </button>
-        {renderPopover(
-          'battery',
-          t('batteryTitle'),
-          <>
-            <p className="menu-bar__popover-title">{t('batteryTitle')}</p>
-            {battery.supported && percent != null ? (
-              <p className="menu-bar__note">
-                {percent}% · {battery.charging ? t('batteryCharging') : t('batteryUsing')}
-              </p>
-            ) : (
-              <p className="menu-bar__note">{t('batteryUnknown')}</p>
-            )}
-          </>,
-        )}
+          <BatteryIcon level={battery.level} />
+        </span>
       </div>
 
       <div className="menu-bar__slot menu-bar__slot--end">
@@ -188,10 +201,15 @@ export default function StatusCluster({
         >
           <SlidersHorizontal strokeWidth={1.75} />
         </button>
-        {renderPopover(
-          'control',
-          t('controlTitle'),
-          <>
+        {openId === 'control' ? (
+          <div
+            ref={popoverRef}
+            id={`${baseId}-control`}
+            className="menu-bar__dropdown menu-bar__control"
+            role="dialog"
+            aria-label={t('controlTitle')}
+            tabIndex={-1}
+          >
             <p className="menu-bar__popover-title">{t('controlTitle')}</p>
             <div className="menu-bar__row">
               <span>Wi-Fi</span>
@@ -223,11 +241,9 @@ export default function StatusCluster({
                 onChange={(event) => setBrightness(Number(event.target.value) / 100)}
               />
             </label>
-            <p className="menu-bar__note">
-              {t('controlNote')}
-            </p>
-          </>,
-        )}
+            <p className="menu-bar__note">{t('controlNote')}</p>
+          </div>
+        ) : null}
       </div>
 
       <time className="menu-bar__clock" dateTime={clockDateTime} aria-live="polite">

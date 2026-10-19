@@ -6,9 +6,9 @@
   justify-content: space-between;
   height: 36px;
   padding: 0 24px 0 18px;
-  background: rgba(248, 239, 232, 0.28);
-  backdrop-filter: blur(12px) saturate(120%);
-  -webkit-backdrop-filter: blur(12px) saturate(120%);
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border: none;
   box-shadow: none;
   color: #58453f;
@@ -26,7 +26,7 @@
   right: 0;
   width: 100%;
   max-width: 100vw;
-  z-index: 15;
+  z-index: 60;
 }
 
 .menu-bar__left,
@@ -40,12 +40,24 @@
   gap: 18px;
 }
 
+.menu-bar__logo-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #58453f;
+  cursor: default;
+}
+
 .menu-bar__logo {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
-  color: #58453f;
+  color: inherit;
 }
 
 .menu-bar__nav {
@@ -79,7 +91,9 @@
 
 .menu-bar__trigger:hover,
 .menu-bar__trigger[aria-expanded='true'] {
-  background: rgba(214, 176, 166, 0.45);
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: var(--kv-glass-blur);
+  -webkit-backdrop-filter: var(--kv-glass-blur);
 }
 
 .menu-bar__dropdown {
@@ -92,10 +106,33 @@
   max-height: calc(100svh - 180px);
   overflow: auto;
   padding: 6px;
-  border-radius: 12px;
-  background: #f8f3ec;
-  border: 1px solid rgba(120, 90, 78, 0.16);
-  box-shadow: 0 10px 24px rgba(72, 50, 45, 0.12);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(36px) saturate(108%);
+  -webkit-backdrop-filter: blur(36px) saturate(108%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 0 0 1px rgba(48, 44, 42, 0.08),
+    0 14px 32px rgba(48, 44, 42, 0.14),
+    0 4px 10px rgba(48, 44, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.62);
+  animation: menu-drop 180ms ease;
+}
+
+.menu-bar__dropdown.is-instant {
+  animation: none;
+}
+
+@keyframes menu-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .menu-bar__option {
@@ -117,7 +154,7 @@
 
 .menu-bar__option:hover,
 .menu-bar__option:focus-visible {
-  background: rgba(176, 122, 120, 0.2);
+  background: rgba(255, 255, 255, 0.38);
 }
 
 .menu-bar__option[aria-disabled='true'] {
@@ -149,9 +186,24 @@
   gap: 16px;
 }
 
-.menu-bar__slot--end .menu-bar__popover {
+.menu-bar__slot--end .menu-bar__popover,
+.menu-bar__slot--end .menu-bar__dropdown {
   left: auto;
   right: 0;
+}
+
+.menu-bar__control {
+  width: max-content;
+  min-width: 268px;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.menu-bar__control .menu-bar__popover-title {
+  margin: 0 0 2px;
 }
 
 .menu-bar__icon-btn {
@@ -174,9 +226,56 @@
   display: block;
 }
 
+.menu-bar__icon-btn .menu-bar__wifi {
+  width: 18px;
+  height: 18px;
+}
+
+.menu-bar__wifi-arc {
+  opacity: 1;
+  transition: opacity 200ms ease;
+}
+
+.menu-bar__wifi-arc.is-off {
+  opacity: 0;
+}
+
+.menu-bar__icon-btn .menu-bar__battery {
+  width: 26px;
+  height: 12px;
+}
+
+.menu-bar__battery-shell {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.15;
+}
+
+.menu-bar__battery-cap,
+.menu-bar__battery-fill {
+  fill: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-bar__wifi-arc {
+    transition: none;
+  }
+
+  .menu-bar__dropdown {
+    animation: none;
+  }
+}
+
 .menu-bar__icon-btn:hover,
 .menu-bar__icon-btn[aria-expanded='true'] {
   background: rgba(214, 176, 166, 0.45);
+}
+
+.menu-bar__icon-btn--static,
+.menu-bar__icon-btn--static:hover,
+.menu-bar__icon-btn--static:active {
+  background: transparent;
+  cursor: default;
 }
 
 .menu-bar__battery-level {
@@ -293,8 +392,23 @@
   accent-color: #b07a78;
 }
 
-.menu-bar__popover .menu-bar__note:last-child {
+.menu-bar__dropdown .menu-bar__popover-title,
+.menu-bar__dropdown .menu-bar__row {
+  color: #5c433c;
+}
+
+.menu-bar__dropdown .menu-bar__note,
+.menu-bar__dropdown .menu-bar__row-value {
+  color: rgba(92, 67, 60, 0.72);
+}
+
+.menu-bar__popover .menu-bar__note:last-child,
+.menu-bar__dropdown .menu-bar__note:last-child {
   margin-top: 10px;
+}
+
+.menu-bar__control .menu-bar__note:last-child {
+  margin-top: 4px;
 }
 
 @media (max-width: 1199px) {

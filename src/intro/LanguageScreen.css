@@ -9,6 +9,21 @@
   font-family: 'Pretendard', sans-serif;
 }
 
+.language-screen.is-entering {
+  opacity: 0;
+  animation: language-screen-in 0.7s ease-in-out forwards;
+}
+
+@keyframes language-screen-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
 .language-screen__back {
   position: absolute;
   top: max(22px, env(safe-area-inset-top, 0px));
@@ -41,6 +56,12 @@
   flex: none;
 }
 
+.language-screen__check,
+.language-screen__arrow {
+  width: 19px;
+  height: 19px;
+}
+
 .language-screen__body {
   display: flex;
   flex-direction: column;
@@ -49,8 +70,8 @@
 }
 
 .language-screen__globe {
-  width: 46px;
-  height: 46px;
+  width: 58px;
+  height: 58px;
   color: #4a3c38;
 }
 
@@ -83,29 +104,25 @@
 
 .language-screen__option,
 .language-screen__continue {
+  position: relative;
   box-sizing: border-box;
   width: 100%;
   height: 54px;
   border: 1px solid rgba(255, 255, 255, 0.38);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(18px) saturate(130%);
-  -webkit-backdrop-filter: blur(18px) saturate(130%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    0 8px 20px rgba(70, 36, 44, 0.06);
+  border-top-color: rgba(255, 255, 255, 0.72);
+  border-radius: 100px;
+  background-color: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(10px) saturate(160%);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  box-shadow: 0 4px 12px rgba(70, 36, 44, 0.04);
   color: #3f332f;
   font: inherit;
   font-size: 16px;
   cursor: pointer;
-  transition:
-    background-color 200ms ease,
-    border-color 200ms ease,
-    box-shadow 200ms ease;
+  transition: background-color 200ms ease;
 }
 
 .language-screen__option {
-  position: relative;
   display: flex;
   align-items: center;
   padding: 0 44px 0 18px;
@@ -114,16 +131,15 @@
 }
 
 .language-screen__option:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background-color: rgba(255, 255, 255, 0.1);
 }
 
 .language-screen__option.is-selected {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.78);
+  background-color: rgba(255, 255, 255, 0.12);
 }
 
 .language-screen__option.is-selected:hover {
-  background: rgba(255, 255, 255, 0.24);
+  background-color: rgba(255, 255, 255, 0.16);
 }
 
 .language-screen__check {
@@ -134,19 +150,18 @@
 }
 
 .language-screen__continue {
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-top: 22px;
   padding: 0 44px;
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.55);
   font-weight: 600;
+  background-color: rgba(255, 255, 255, 0.09);
+  border-top-color: rgba(255, 255, 255, 0.82);
 }
 
 .language-screen__continue:hover {
-  background: rgba(255, 255, 255, 0.28);
+  background-color: rgba(255, 255, 255, 0.13);
 }
 
 .language-screen__arrow {
@@ -179,6 +194,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .language-screen.is-entering {
+    animation: none;
+    opacity: 1;
+  }
+
   .language-screen__back,
   .language-screen__option,
   .language-screen__continue {

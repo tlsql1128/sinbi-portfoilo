@@ -17,7 +17,10 @@ html[data-theme='dark'] body {
 }
 
 html[data-theme='dark'] .menu-bar {
-  background: rgba(32, 24, 22, 0.34);
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
   color: #f6efe9;
 }
 
@@ -30,13 +33,24 @@ html[data-theme='dark'] .menu-bar__battery-level {
 }
 
 html[data-theme='dark'] .menu-bar__trigger:hover,
-html[data-theme='dark'] .menu-bar__trigger[aria-expanded='true'],
+html[data-theme='dark'] .menu-bar__trigger[aria-expanded='true'] {
+  background: rgba(255, 255, 255, 0.22);
+}
+
 html[data-theme='dark'] .menu-bar__icon-btn:hover,
 html[data-theme='dark'] .menu-bar__icon-btn[aria-expanded='true'] {
   background: rgba(244, 220, 214, 0.16);
 }
 
-html[data-theme='dark'] .menu-bar__dropdown,
+html[data-theme='dark'] .menu-bar__icon-btn--static,
+html[data-theme='dark'] .menu-bar__icon-btn--static:hover {
+  background: transparent;
+}
+
+html[data-theme='dark'] .menu-bar__dropdown {
+  color: #f6efe9;
+}
+
 html[data-theme='dark'] .menu-bar__popover {
   background: rgba(48, 38, 35, 0.96);
   color: #f6efe9;
@@ -46,6 +60,7 @@ html[data-theme='dark'] .menu-bar__popover {
 html[data-theme='dark'] .menu-bar__option,
 html[data-theme='dark'] .menu-bar__popover-title,
 html[data-theme='dark'] .menu-bar__row,
+html[data-theme='dark'] .menu-bar__row-value,
 html[data-theme='dark'] .menu-bar__note {
   color: #f6efe9;
 }
@@ -77,9 +92,10 @@ html[data-theme='dark'] .kv-brand__rule {
 html[data-theme='dark'] .kv-weather,
 html[data-theme='dark'] .kv-memo,
 html[data-theme='dark'] .kv-calendar {
-  background: rgba(46, 35, 32, 0.82);
+  background: var(--kv-glass-fill);
+  background-image: none;
   color: #f6efe9;
-  border-color: rgba(255, 255, 255, 0.08);
+  border-color: var(--kv-glass-border);
 }
 
 html[data-theme='dark'] .kv-weather__temp,
@@ -99,6 +115,6 @@ html[data-theme='dark'] .kv-file {
 }
 
 html[data-theme='dark'] .tool-dock {
-  background: rgba(46, 35, 32, 0.62);
-  border-color: rgba(255, 255, 255, 0.1);
+  background: var(--kv-glass-fill);
+  border-color: var(--kv-glass-border);
 }

@@ -16,6 +16,7 @@ export default function SiteShell() {
   const [leaving, setLeaving] = useState(false)
   const [backTarget, setBackTarget] = useState<'welcome' | 'desktop'>('welcome')
   const [welcomeKey, setWelcomeKey] = useState(0)
+  const [languageFade, setLanguageFade] = useState(false)
 
   useEffect(() => {
     if (!leaving) return
@@ -28,6 +29,7 @@ export default function SiteShell() {
   }, [leaving])
 
   const showLanguage = useCallback(() => {
+    setLanguageFade(true)
     setCover('language')
   }, [])
 
@@ -41,6 +43,7 @@ export default function SiteShell() {
   )
 
   const openLanguage = useCallback(() => {
+    setLanguageFade(false)
     setBackTarget('desktop')
     setLeaving(false)
     setCover('language')
@@ -70,6 +73,7 @@ export default function SiteShell() {
             <WelcomeScreen key={welcomeKey} onDone={showLanguage} />
           ) : (
             <LanguageScreen
+              fadeIn={languageFade}
               onBack={() => {
                 if (backTarget === 'desktop') {
                   setCover(null)

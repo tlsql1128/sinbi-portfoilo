@@ -6,6 +6,8 @@ import projectsFolder from '../../assets/images/projects.webp'
 import sentinelPin from '../../assets/images/sentinelarospace.webp'
 import washfactoryPin from '../../assets/images/washfactory.webp'
 import { projects } from '../../data/projects'
+import ProjectPlayer from './ProjectPlayer'
+import { KV_PREVIEW_MODE } from './kvPreviewMode'
 import './LeftRail.css'
 
 const openAbout = () => {
@@ -46,7 +48,7 @@ interface LeftRailProps {
   onOpenProject: (id: string) => void
 }
 
-export default function LeftRail({ onOpenProjects, onOpenProject }: LeftRailProps) {
+function ProjectSnapshot({ onOpenProject }: Pick<LeftRailProps, 'onOpenProject'>) {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const [leavingPin, setLeavingPin] = useState<string | null>(null)
@@ -98,7 +100,6 @@ export default function LeftRail({ onOpenProjects, onOpenProject }: LeftRailProp
   }
 
   return (
-    <aside className="kv-side" aria-label="선택된 작업">
       <div
         className="kv-snapshot-wrap"
         onMouseEnter={() => setPaused(true)}
@@ -148,6 +149,17 @@ export default function LeftRail({ onOpenProjects, onOpenProject }: LeftRailProp
           ) : null}
         </section>
       </div>
+  )
+}
+
+export default function LeftRail({ onOpenProjects, onOpenProject }: LeftRailProps) {
+  return (
+    <aside className="kv-side" aria-label="선택된 작업">
+      {KV_PREVIEW_MODE === 'player' ? (
+        <ProjectPlayer projects={showcase} onOpenProject={onOpenProject} />
+      ) : (
+        <ProjectSnapshot onOpenProject={onOpenProject} />
+      )}
 
       <div className="kv-files">
         <button type="button" className="kv-file kv-file--projects" onClick={onOpenProjects}>

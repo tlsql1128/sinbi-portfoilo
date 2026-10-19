@@ -1,5 +1,4 @@
-import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react'
-import { dockActions } from '../../data/dockActions'
+import { useEffect, useId, useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import type { ProjectFilter } from '../../data/projects'
 import { useI18n } from '../../i18n/LanguageProvider'
 import { formatMenuClock, useSeoulClock } from '../HeroKV/Clock'
@@ -7,10 +6,10 @@ import type { ModalOrigin } from '../HeroKV/types'
 import StatusCluster from './StatusCluster'
 import './MenuBar.css'
 
-const MENU_IDS = ['portfolio', 'projects', 'profile', 'shortcuts', 'help'] as const
+const MENU_IDS = ['portfolio', 'projects', 'profile', 'shortcuts'] as const
 
 type MenuId = (typeof MENU_IDS)[number] | 'compact'
-type PanelId = MenuId | 'wifi' | 'battery' | 'control'
+type PanelId = MenuId | 'control'
 
 interface MenuItem {
   id: string
@@ -35,6 +34,7 @@ export interface MenuBarProps {
   onHome?: () => void
   onChangeLanguage?: () => void
   onReplayIntro?: () => void
+  onOpenGuide?: () => void
 }
 
 function AppleLogo() {
@@ -69,6 +69,7 @@ export default function MenuBar({
   onHome,
   onChangeLanguage,
   onReplayIntro,
+  onOpenGuide,
 }: MenuBarProps) {
   const { t } = useI18n()
   const now = useSeoulClock()
@@ -77,7 +78,13 @@ export default function MenuBar({
   const rootRef = useRef<HTMLElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   const triggerRefs = useRef<Partial<Record<MenuId, HTMLButtonElement | null>>>({})
+  const focusOnOpenRef = useRef(false)
+  const instantOpenRef = useRef(false)
+  const switchedByHoverRef = useRef<PanelId | null>(null)
+  const switchedAtRef = useRef(0)
+  const openIdRef = useRef<PanelId | null>(null)
   const baseId = useId()
+  openIdRef.current = openId
 
   const projectItem = (id: string, label: string, category: ProjectFilter): MenuItem => ({
     id,
@@ -91,7 +98,12 @@ export default function MenuBar({
       id: 'portfolio',
       label: t('menuPortfolio'),
       items: [
-        { id: 'intro', label: t('itemIntro'), disabled: true },
+        {
+          id: 'intro',
+          label: t('itemIntro'),
+          disabled: !onOpenGuide,
+          onSelect: onOpenGuide ? () => onOpenGuide() : undefined,
+        },
         {
           id: 'contact',
           label: t('itemContact'),
@@ -145,25 +157,16 @@ export default function MenuBar({
           : []),
       ],
     },
-    {
-      id: 'help',
-      label: t('menuHelp'),
-      items: [
-        { id: 'guide', label: t('itemGuide'), disabled: true },
-        {
-          id: 'email',
-          label: t('itemEmail'),
-          href: `mailto:${dockActions.contact.email}`,
-        },
-      ],
-    },
   ]
 
   useEffect(() => {
     if (!openId) return
 
     const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpenId(null)
+      if (!rootRef.current?.contains(event.target as Node)) {
+        switchedByHoverRef.current = null
+        setOpenId(null)
+      }
     }
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -173,6 +176,7 @@ export default function MenuBar({
         const trigger = rootRef.current?.querySelector<HTMLButtonElement>(
           `[aria-controls="${baseId}-${openId}"]`,
         )
+        switchedByHoverRef.current = null
         setOpenId(null)
         trigger?.focus()
         return
@@ -205,6 +209,8 @@ export default function MenuBar({
         if (current < 0) return
         const direction = event.key === 'ArrowRight' ? 1 : -1
         const next = MENU_IDS[(current + direction + MENU_IDS.length) % MENU_IDS.length]
+        focusOnOpenRef.current = true
+        instantOpenRef.current = false
         setOpenId(next)
       }
     }
@@ -218,7 +224,8 @@ export default function MenuBar({
   }, [baseId, openId])
 
   useEffect(() => {
-    if (!openId) return
+    if (!openId || !focusOnOpenRef.current) return
+    focusOnOpenRef.current = false
     const frame = window.requestAnimationFrame(() => {
       const panel = menuRef.current
       const first = panel ? enabledItems(panel)[0] : undefined
@@ -227,8 +234,29 @@ export default function MenuBar({
     return () => window.cancelAnimationFrame(frame)
   }, [openId])
 
-  const toggle = (id: PanelId) => {
+  const openFromClick = (id: PanelId) => {
+    const arrivedByHover =
+      switchedByHoverRef.current === id && performance.now() - switchedAtRef.current < 400
+    switchedByHoverRef.current = null
+    if (arrivedByHover) return
+    focusOnOpenRef.current = true
+    instantOpenRef.current = false
     setOpenId((current) => (current === id ? null : id))
+  }
+
+  const hoverMenu = (id: Exclude<MenuId, 'compact'>, event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType !== 'mouse') return
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    const current = openIdRef.current
+    if (current == null || !(MENU_IDS as readonly string[]).includes(current) || current === id) {
+      if (current === id) switchedByHoverRef.current = null
+      return
+    }
+    focusOnOpenRef.current = false
+    instantOpenRef.current = true
+    switchedByHoverRef.current = id
+    switchedAtRef.current = performance.now()
+    setOpenId(id)
   }
 
   const selectItem = (item: MenuItem, event: MouseEvent<HTMLButtonElement>) => {
@@ -270,7 +298,7 @@ export default function MenuBar({
       <div
         ref={menuRef}
         id={`${baseId}-${id}`}
-        className="menu-bar__dropdown"
+        className={`menu-bar__dropdown${instantOpenRef.current ? ' is-instant' : ''}`}
         role="menu"
         aria-label={label}
       >
@@ -285,7 +313,17 @@ export default function MenuBar({
       role="banner"
     >
       <div className="menu-bar__left">
-        <AppleLogo />
+        <button
+          type="button"
+          className="menu-bar__logo-btn"
+          aria-label={t('itemHome')}
+          onClick={() => {
+            setOpenId(null)
+            onHome?.()
+          }}
+        >
+          <AppleLogo />
+        </button>
         <nav className="menu-bar__nav" aria-label={t('menuCompact')}>
           {groups.map((group) => {
             const expanded = openId === group.id
@@ -300,12 +338,24 @@ export default function MenuBar({
                   aria-haspopup="menu"
                   aria-expanded={expanded}
                   aria-controls={`${baseId}-${group.id}`}
-                  onClick={() => toggle(group.id)}
+                  onClick={() => openFromClick(group.id)}
+                  onPointerEnter={(event) => hoverMenu(group.id, event)}
                   onKeyDown={(event) => {
                     if (event.key === 'ArrowDown') {
                       event.preventDefault()
+                      focusOnOpenRef.current = true
+                      instantOpenRef.current = false
                       setOpenId(group.id)
+                      return
                     }
+                    if ((event.key === 'Enter' || event.key === ' ') && !event.repeat) {
+                      event.preventDefault()
+                      switchedByHoverRef.current = null
+                      openFromClick(group.id)
+                    }
+                  }}
+                  onKeyUp={(event) => {
+                    if (event.key === ' ') event.preventDefault()
                   }}
                 >
                   {group.label}
@@ -326,7 +376,7 @@ export default function MenuBar({
             aria-haspopup="menu"
             aria-expanded={openId === 'compact'}
             aria-controls={`${baseId}-compact`}
-            onClick={() => toggle('compact')}
+            onClick={() => openFromClick('compact')}
           >
             {t('menuCompact')}
           </button>
@@ -349,7 +399,7 @@ export default function MenuBar({
         clockLabel={clock.label}
         clockDateTime={clock.dateTime}
         popoverRef={menuRef}
-        onToggle={toggle}
+        onToggle={openFromClick}
       />
     </header>
   )

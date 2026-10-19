@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import kvImage from '../../assets/images/kv.png'
 import { dockActions, type DockActionId } from '../../data/dockActions'
 import { projectIdFromPath, type ProjectFilter } from '../../data/projects'
 import { tools } from '../../data/tools'
@@ -11,6 +10,8 @@ import ProjectsWindow from './ProjectsWindow'
 import ToolDock from './ToolDock'
 import ToolModal from './ToolModal'
 import type { ModalOrigin } from './types'
+import KvBackground from './KvBackground'
+import CoachMarks from './CoachMarks'
 import './HeroKV.css'
 
 type OpenModal =
@@ -63,6 +64,7 @@ export default function HeroKV({ onChangeLanguage, onReplayIntro }: HeroKVProps)
   const initialProjectId = projectIdFromPath(window.location.pathname)
   const [projectsClosing, setProjectsClosing] = useState(false)
   const [origin, setOrigin] = useState<ModalOrigin | null>(null)
+  const [guideOpen, setGuideOpen] = useState(false)
   const openRef = useRef<string | null>(null)
 
   const selectedTool =
@@ -144,14 +146,7 @@ export default function HeroKV({ onChangeLanguage, onReplayIntro }: HeroKVProps)
 
   return (
     <section className="hero-kv" aria-label="Key Visual">
-      <div className="hero-kv__bg" aria-hidden="true">
-        <img
-          src={kvImage}
-          alt=""
-          className="hero-kv__bg-img"
-          draggable={false}
-        />
-      </div>
+      <KvBackground />
 
       {isProjectDetail ? null : (
         <MenuBar
@@ -163,6 +158,7 @@ export default function HeroKV({ onChangeLanguage, onReplayIntro }: HeroKVProps)
           onHome={goHome}
           onChangeLanguage={onChangeLanguage}
           onReplayIntro={onReplayIntro}
+          onOpenGuide={() => setGuideOpen(true)}
         />
       )}
 
@@ -224,6 +220,7 @@ export default function HeroKV({ onChangeLanguage, onReplayIntro }: HeroKVProps)
           onSelectAction={selectAction}
         />
       )}
+      {guideOpen ? <CoachMarks onClose={() => setGuideOpen(false)} /> : null}
     </section>
   )
 }

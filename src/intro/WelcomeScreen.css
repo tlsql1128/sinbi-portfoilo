@@ -11,6 +11,17 @@
   width: min(92vw, 451px);
   height: auto;
   overflow: visible;
+  animation: welcome-fade var(--welcome-fade, 0.6s) ease-in-out var(--welcome-fade-delay, 3.3s) forwards;
+}
+
+@keyframes welcome-fade {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
 }
 
 .welcome-pen {
@@ -33,5 +44,10 @@
   .welcome-pen {
     animation: none;
     stroke-dashoffset: 0;
+  }
+
+  .welcome-screen__svg {
+    animation: none;
+    opacity: 1;
   }
 }

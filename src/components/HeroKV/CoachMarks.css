@@ -1,0 +1,125 @@
+.coach {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  opacity: 0;
+  pointer-events: auto;
+  transition: opacity 260ms ease;
+}
+
+.coach.is-in {
+  opacity: 1;
+}
+
+.coach.is-out {
+  opacity: 0;
+}
+
+.coach__shade {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.coach__ring {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 1;
+}
+
+.coach__callout {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.coach__callout--up,
+.coach__callout--down {
+  flex-direction: column;
+  align-items: center;
+}
+
+.coach__arrow-slot {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.coach__arrow {
+  display: block;
+  width: 180px;
+  height: calc(180px * 15 / 214);
+  max-width: none;
+  max-height: none;
+}
+
+.coach__arrow-slot--up .coach__arrow,
+.coach__arrow-slot--down .coach__arrow,
+.coach__arrow-slot--left .coach__arrow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+
+.coach__note {
+  width: max-content;
+  margin: 0;
+  color: #ffffff;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+.coach__line {
+  display: block;
+  white-space: nowrap;
+}
+
+.coach__done {
+  position: absolute;
+  z-index: 2;
+  height: 42px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+
+.coach__done:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.coach__done:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .coach__note {
+    max-width: min(260px, calc(100vw - 48px));
+  }
+
+  .coach__line {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coach,
+  .coach.is-out {
+    transition: none;
+  }
+}
