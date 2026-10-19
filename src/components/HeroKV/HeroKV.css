@@ -185,7 +185,7 @@
 
 @media (max-width: 767px) {
   .hero-kv__ui {
-    padding: 24px 20px calc(120px + env(safe-area-inset-bottom, 0px));
+    padding: 40px 20px calc(120px + env(safe-area-inset-bottom, 0px));
   }
 
   .kv-clock,

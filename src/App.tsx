@@ -1,8 +1,13 @@
-import HeroKV from './components/HeroKV/HeroKV'
+import { LanguageProvider } from './i18n/LanguageProvider'
+import SiteShell from './intro/SiteShell'
 import './App.css'
 
 function App() {
-  return <HeroKV />
+  return (
+    <LanguageProvider>
+      <SiteShell />
+    </LanguageProvider>
+  )
 }
 
 export default App

@@ -1,7 +1,11 @@
 import { useMemo, useState } from 'react'
+import { useI18n } from '../../i18n/LanguageProvider'
 import './Calendar.css'
 
-const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'] as const
+const WEEKDAYS = {
+  ko: ['일', '월', '화', '수', '목', '금', '토'],
+  en: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
+} as const
 
 function buildMonthCells(year: number, month: number) {
   const firstDay = new Date(year, month, 1).getDay()
@@ -48,6 +52,7 @@ function isSameDay(a: Date, b: Date) {
 }
 
 export default function Calendar() {
+  const { language, t } = useI18n()
   const today = useMemo(() => new Date(), [])
   const [view, setView] = useState(() => ({
     year: today.getFullYear(),
@@ -74,17 +79,21 @@ export default function Calendar() {
   }
 
   return (
-    <aside className="kv-calendar" aria-label="달력">
+    <aside className="kv-calendar" aria-label={t('calLabel')}>
       <div className="kv-calendar__header">
         <h2 className="kv-calendar__title">
-          {view.year}년 {view.month + 1}월
+          {language === 'ko'
+            ? `${view.year}년 ${view.month + 1}월`
+            : new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' }).format(
+                new Date(view.year, view.month, 1),
+              )}
         </h2>
         <div className="kv-calendar__nav">
           <button
             type="button"
             className="kv-calendar__nav-btn"
             onClick={goPrev}
-            aria-label="이전 달"
+            aria-label={t('calPrev')}
           >
             ‹
           </button>
@@ -92,7 +101,7 @@ export default function Calendar() {
             type="button"
             className="kv-calendar__nav-btn"
             onClick={goNext}
-            aria-label="다음 달"
+            aria-label={t('calNext')}
           >
             ›
           </button>
@@ -100,8 +109,8 @@ export default function Calendar() {
       </div>
 
       <div className="kv-calendar__weekdays" aria-hidden="true">
-        {WEEKDAYS.map((day) => (
-          <span key={day} className="kv-calendar__weekday">
+        {WEEKDAYS[language].map((day, index) => (
+          <span key={`${language}-${index}`} className="kv-calendar__weekday">
             {day}
           </span>
         ))}

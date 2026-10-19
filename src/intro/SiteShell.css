@@ -1,0 +1,66 @@
+.site-shell {
+  min-height: 100svh;
+}
+
+.site-desktop {
+  opacity: 0;
+}
+
+.site-desktop.is-shown {
+  animation: site-desktop-in 700ms ease forwards;
+}
+
+.site-desktop.is-instant {
+  animation: none;
+  opacity: 1;
+}
+
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background-color: #f4e6ea;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.intro-overlay.is-leaving {
+  animation: intro-overlay-out 700ms ease forwards;
+  pointer-events: none;
+}
+
+@keyframes site-desktop-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes intro-overlay-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-desktop.is-shown,
+  .intro-overlay.is-leaving {
+    animation: none;
+  }
+
+  .site-desktop.is-shown {
+    opacity: 1;
+  }
+
+  .intro-overlay.is-leaving {
+    opacity: 0;
+  }
+}

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import kvImage from '../../assets/images/kv.png'
 import { dockActions, type DockActionId } from '../../data/dockActions'
-import { projectIdFromPath } from '../../data/projects'
+import { projectIdFromPath, type ProjectFilter } from '../../data/projects'
 import { tools } from '../../data/tools'
+import MenuBar from '../MenuBar/MenuBar'
 import LeftRail from './LeftRail'
 import WidgetStack from './WidgetStack'
-import Clock from './Clock'
 import PortfolioType from './PortfolioType'
 import ProjectsWindow from './ProjectsWindow'
 import ToolDock from './ToolDock'
@@ -44,7 +44,12 @@ function usePathname() {
   return pathname
 }
 
-export default function HeroKV() {
+interface HeroKVProps {
+  onChangeLanguage?: () => void
+  onReplayIntro?: () => void
+}
+
+export default function HeroKV({ onChangeLanguage, onReplayIntro }: HeroKVProps) {
   const [open, setOpen] = useState<OpenModal | null>(null)
   const [isClosing, setIsClosing] = useState(false)
   const pathname = usePathname()
@@ -53,6 +58,8 @@ export default function HeroKV() {
   const [projectsOpen, setProjectsOpen] = useState(() => projectIdFromPath(window.location.pathname) !== null)
   const [launchProjectId, setLaunchProjectId] = useState<string | null>(null)
   const [launchProjectToken, setLaunchProjectToken] = useState(0)
+  const [launchCategory, setLaunchCategory] = useState<ProjectFilter | null>(null)
+  const [projectListKey, setProjectListKey] = useState(0)
   const initialProjectId = projectIdFromPath(window.location.pathname)
   const [projectsClosing, setProjectsClosing] = useState(false)
   const [origin, setOrigin] = useState<ModalOrigin | null>(null)
@@ -106,6 +113,28 @@ export default function HeroKV() {
     setIsClosing(true)
   }, [])
 
+  const openProjectFolder = useCallback(() => {
+    setProjectsClosing(false)
+    setLaunchCategory(null)
+    setProjectsOpen(true)
+  }, [])
+
+  const openProjectCategory = useCallback((category: ProjectFilter) => {
+    setProjectsClosing(false)
+    setLaunchProjectId(null)
+    setLaunchCategory(category)
+    setProjectListKey((key) => key + 1)
+    setProjectsOpen(true)
+  }, [])
+
+  const goHome = useCallback(() => {
+    if (openRef.current) setIsClosing(true)
+    if (projectsOpen) setProjectsClosing(true)
+    if (window.location.pathname !== '/') {
+      window.history.pushState({}, '', '/')
+    }
+  }, [projectsOpen])
+
   const completeClose = useCallback(() => {
     openRef.current = null
     setOpen(null)
@@ -125,14 +154,25 @@ export default function HeroKV() {
       </div>
 
       {isProjectDetail ? null : (
+        <MenuBar
+          overlay
+          onContact={(origin) => selectAction('contact', origin)}
+          onResume={(origin) => selectAction('resume', origin)}
+          onOpenProjects={(category) => openProjectCategory(category)}
+          onOpenFolder={openProjectFolder}
+          onHome={goHome}
+          onChangeLanguage={onChangeLanguage}
+          onReplayIntro={onReplayIntro}
+        />
+      )}
+
+      {isProjectDetail ? null : (
         <div className="hero-kv__ui">
           <LeftRail
-            onOpenProjects={() => {
-              setProjectsClosing(false)
-              setProjectsOpen(true)
-            }}
+            onOpenProjects={openProjectFolder}
             onOpenProject={(id) => {
               setProjectsClosing(false)
+              setLaunchCategory(null)
               setLaunchProjectId(id)
               setLaunchProjectToken((token) => token + 1)
               setProjectsOpen(true)
@@ -142,7 +182,6 @@ export default function HeroKV() {
               }
             }}
           />
-          <Clock />
           <WidgetStack />
           <PortfolioType />
         </div>
@@ -163,8 +202,10 @@ export default function HeroKV() {
 
       {projectsOpen ? (
         <ProjectsWindow
+          key={projectListKey}
           isClosing={projectsClosing}
           initialProjectId={launchProjectId ?? initialProjectId}
+          initialCategory={launchCategory}
           requestedProjectId={launchProjectId}
           requestedProjectToken={launchProjectToken}
           onClose={() => setProjectsClosing(true)}

@@ -1,0 +1,104 @@
+html {
+  --kv-brightness: 1;
+}
+
+.hero-kv__bg-img {
+  filter: brightness(var(--kv-brightness));
+}
+
+html[data-bg-effect='on'] .hero-kv__bg-img {
+  filter: brightness(var(--kv-brightness)) blur(8px);
+  transform: translateY(-50%) scale(1.08);
+}
+
+html[data-theme='dark'] body {
+  background: #241c19;
+  color: rgba(244, 236, 230, 0.9);
+}
+
+html[data-theme='dark'] .menu-bar {
+  background: rgba(32, 24, 22, 0.34);
+  color: #f6efe9;
+}
+
+html[data-theme='dark'] .menu-bar__logo,
+html[data-theme='dark'] .menu-bar__trigger,
+html[data-theme='dark'] .menu-bar__clock,
+html[data-theme='dark'] .menu-bar__icon-btn,
+html[data-theme='dark'] .menu-bar__battery-level {
+  color: #f6efe9;
+}
+
+html[data-theme='dark'] .menu-bar__trigger:hover,
+html[data-theme='dark'] .menu-bar__trigger[aria-expanded='true'],
+html[data-theme='dark'] .menu-bar__icon-btn:hover,
+html[data-theme='dark'] .menu-bar__icon-btn[aria-expanded='true'] {
+  background: rgba(244, 220, 214, 0.16);
+}
+
+html[data-theme='dark'] .menu-bar__dropdown,
+html[data-theme='dark'] .menu-bar__popover {
+  background: rgba(48, 38, 35, 0.96);
+  color: #f6efe9;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme='dark'] .menu-bar__option,
+html[data-theme='dark'] .menu-bar__popover-title,
+html[data-theme='dark'] .menu-bar__row,
+html[data-theme='dark'] .menu-bar__note {
+  color: #f6efe9;
+}
+
+html[data-theme='dark'] .hero-kv__bg {
+  background: #1a1412;
+}
+
+html[data-theme='dark'] .hero-kv__bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 8, 7, 0.46);
+}
+
+html[data-theme='dark'] .kv-brand__title {
+  color: #f3d7d4;
+}
+
+html[data-theme='dark'] .kv-brand__meta,
+html[data-theme='dark'] .kv-brand__tagline {
+  color: rgba(243, 215, 212, 0.78);
+}
+
+html[data-theme='dark'] .kv-brand__rule {
+  background: rgba(243, 215, 212, 0.45);
+}
+
+html[data-theme='dark'] .kv-weather,
+html[data-theme='dark'] .kv-memo,
+html[data-theme='dark'] .kv-calendar {
+  background: rgba(46, 35, 32, 0.82);
+  color: #f6efe9;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme='dark'] .kv-weather__temp,
+html[data-theme='dark'] .kv-weather__place,
+html[data-theme='dark'] .kv-weather__message,
+html[data-theme='dark'] .kv-memo__title,
+html[data-theme='dark'] .kv-memo__item,
+html[data-theme='dark'] .kv-calendar__title,
+html[data-theme='dark'] .kv-calendar__weekday,
+html[data-theme='dark'] .kv-calendar__day,
+html[data-theme='dark'] .kv-calendar__nav-btn {
+  color: #f6efe9;
+}
+
+html[data-theme='dark'] .kv-file {
+  color: #f3d7d4;
+}
+
+html[data-theme='dark'] .tool-dock {
+  background: rgba(46, 35, 32, 0.62);
+  border-color: rgba(255, 255, 255, 0.1);
+}

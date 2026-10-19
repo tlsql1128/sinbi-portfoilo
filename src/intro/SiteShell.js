@@ -1,0 +1,53 @@
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { useCallback, useEffect, useState } from 'react';
+import introImage from '../assets/images/intro.png';
+import HeroKV from '../components/HeroKV/HeroKV';
+import { useI18n } from '../i18n/LanguageProvider';
+import LanguageScreen from './LanguageScreen';
+import WelcomeScreen from './WelcomeScreen';
+import './SiteShell.css';
+export default function SiteShell() {
+    const { setLanguage } = useI18n();
+    const [cover, setCover] = useState('welcome');
+    const [desktopOn, setDesktopOn] = useState(false);
+    const [leaving, setLeaving] = useState(false);
+    const [backTarget, setBackTarget] = useState('welcome');
+    const [welcomeKey, setWelcomeKey] = useState(0);
+    useEffect(() => {
+        if (!leaving)
+            return;
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const timer = window.setTimeout(() => {
+            setCover(null);
+            setLeaving(false);
+        }, reduce ? 0 : 700);
+        return () => window.clearTimeout(timer);
+    }, [leaving]);
+    const showLanguage = useCallback(() => {
+        setCover('language');
+    }, []);
+    const finish = useCallback((language) => {
+        setLanguage(language);
+        setDesktopOn(true);
+        setLeaving(true);
+    }, [setLanguage]);
+    const openLanguage = useCallback(() => {
+        setBackTarget('desktop');
+        setLeaving(false);
+        setCover('language');
+    }, []);
+    const replayIntro = useCallback(() => {
+        setBackTarget('welcome');
+        setLeaving(false);
+        setWelcomeKey((key) => key + 1);
+        setCover('welcome');
+    }, []);
+    return (_jsxs("div", { className: "site-shell", children: [desktopOn ? (_jsx("div", { className: `site-desktop${leaving || cover === null ? ' is-shown' : ''}`, children: _jsx(HeroKV, { onChangeLanguage: openLanguage, onReplayIntro: replayIntro }) })) : null, cover ? (_jsx("div", { className: `intro-overlay${leaving ? ' is-leaving' : ''}`, style: { backgroundImage: `url(${introImage})` }, children: cover === 'welcome' ? (_jsx(WelcomeScreen, { onDone: showLanguage }, welcomeKey)) : (_jsx(LanguageScreen, { onBack: () => {
+                        if (backTarget === 'desktop') {
+                            setCover(null);
+                            return;
+                        }
+                        setWelcomeKey((key) => key + 1);
+                        setCover('welcome');
+                    }, onContinue: finish })) })) : null] }));
+}

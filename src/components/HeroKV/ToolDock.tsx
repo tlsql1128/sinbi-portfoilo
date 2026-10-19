@@ -3,6 +3,7 @@ import toolCall from '../../assets/images/tool-call.webp'
 import toolPdf from '../../assets/images/tool-pdf.webp'
 import type { DockActionId } from '../../data/dockActions'
 import { tools } from '../../data/tools'
+import { useI18n } from '../../i18n/LanguageProvider'
 import type { ModalOrigin } from './types'
 import './ToolDock.css'
 
@@ -21,17 +22,17 @@ function originFrom(event: MouseEvent<HTMLButtonElement>): ModalOrigin {
   }
 }
 
-const actions = [
-  { id: 'contact' as const, label: '연락하기', icon: toolCall },
-  { id: 'resume' as const, label: '이력서 보기', icon: toolPdf },
-]
-
 export default function ToolDock({
   activeId,
   activeActionId,
   onSelect,
   onSelectAction,
 }: ToolDockProps) {
+  const { t } = useI18n()
+  const actions = [
+    { id: 'contact' as const, label: t('dockContact'), icon: toolCall },
+    { id: 'resume' as const, label: t('dockResume'), icon: toolPdf },
+  ]
   return (
     <div className="tool-dock">
       <div className="dock-tools" role="list" aria-label="Tools">

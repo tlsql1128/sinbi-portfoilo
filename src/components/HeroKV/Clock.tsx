@@ -1,29 +1,41 @@
 import { useEffect, useState } from 'react'
-import './Clock.css'
 
-function pad(n: number) {
-  return String(n).padStart(2, '0')
+const SEOUL = 'Asia/Seoul'
+
+function part(parts: Intl.DateTimeFormatPart[], type: Intl.DateTimeFormatPartTypes) {
+  return parts.find((item) => item.type === type)?.value ?? ''
 }
 
-const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'] as const
+export function formatMenuClock(date: Date) {
+  const parts = new Intl.DateTimeFormat('ko-KR', {
+    timeZone: SEOUL,
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(date)
 
-function formatTime(date: Date) {
-  return `${pad(date.getHours())}:${pad(date.getMinutes())}`
+  const hour = part(parts, 'hour').replace(/\D/g, '').padStart(2, '0')
+  const minute = part(parts, 'minute').replace(/\D/g, '').padStart(2, '0')
+  const weekday = part(parts, 'weekday').replace('요일', '')
+
+  return {
+    label: `${part(parts, 'month')}월 ${part(parts, 'day')}일 (${weekday}) ${hour}:${minute}`,
+    dateTime: `${part(parts, 'year')}-${part(parts, 'month').padStart(2, '0')}-${part(parts, 'day').padStart(2, '0')}T${hour}:${minute}`,
+  }
 }
 
-function formatDate(date: Date) {
-  return `${date.getFullYear()}. ${pad(date.getMonth() + 1)}. ${pad(date.getDate())}  ${WEEKDAYS[date.getDay()]}`
-}
-
-export default function Clock() {
+export function useSeoulClock() {
   const [now, setNow] = useState(() => new Date())
 
   useEffect(() => {
     const tick = () => setNow(new Date())
     tick()
 
-    const msToNextMinute =
-      60_000 - (Date.now() % 60_000) + 50
+    const msToNextMinute = 60_000 - (Date.now() % 60_000) + 50
     let intervalId = 0
 
     const timeoutId = window.setTimeout(() => {
@@ -37,12 +49,5 @@ export default function Clock() {
     }
   }, [])
 
-  return (
-    <div className="kv-clock">
-      <time className="kv-clock__time" dateTime={now.toISOString()}>
-        {formatTime(now)}
-      </time>
-      <p className="kv-clock__date">{formatDate(now)}</p>
-    </div>
-  )
+  return now
 }

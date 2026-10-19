@@ -1,0 +1,88 @@
+import { useCallback, useEffect, useState } from 'react'
+import introImage from '../assets/images/intro.png'
+import HeroKV from '../components/HeroKV/HeroKV'
+import type { Language } from '../i18n/translations'
+import { useI18n } from '../i18n/LanguageProvider'
+import LanguageScreen from './LanguageScreen'
+import WelcomeScreen from './WelcomeScreen'
+import './SiteShell.css'
+
+type Cover = 'welcome' | 'language'
+
+export default function SiteShell() {
+  const { setLanguage } = useI18n()
+  const [cover, setCover] = useState<Cover | null>('welcome')
+  const [desktopOn, setDesktopOn] = useState(false)
+  const [leaving, setLeaving] = useState(false)
+  const [backTarget, setBackTarget] = useState<'welcome' | 'desktop'>('welcome')
+  const [welcomeKey, setWelcomeKey] = useState(0)
+
+  useEffect(() => {
+    if (!leaving) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const timer = window.setTimeout(() => {
+      setCover(null)
+      setLeaving(false)
+    }, reduce ? 0 : 700)
+    return () => window.clearTimeout(timer)
+  }, [leaving])
+
+  const showLanguage = useCallback(() => {
+    setCover('language')
+  }, [])
+
+  const finish = useCallback(
+    (language: Language) => {
+      setLanguage(language)
+      setDesktopOn(true)
+      setLeaving(true)
+    },
+    [setLanguage],
+  )
+
+  const openLanguage = useCallback(() => {
+    setBackTarget('desktop')
+    setLeaving(false)
+    setCover('language')
+  }, [])
+
+  const replayIntro = useCallback(() => {
+    setBackTarget('welcome')
+    setLeaving(false)
+    setWelcomeKey((key) => key + 1)
+    setCover('welcome')
+  }, [])
+
+  return (
+    <div className="site-shell">
+      {desktopOn ? (
+        <div className={`site-desktop${leaving || cover === null ? ' is-shown' : ''}`}>
+          <HeroKV onChangeLanguage={openLanguage} onReplayIntro={replayIntro} />
+        </div>
+      ) : null}
+
+      {cover ? (
+        <div
+          className={`intro-overlay${leaving ? ' is-leaving' : ''}`}
+          style={{ backgroundImage: `url(${introImage})` }}
+        >
+          {cover === 'welcome' ? (
+            <WelcomeScreen key={welcomeKey} onDone={showLanguage} />
+          ) : (
+            <LanguageScreen
+              onBack={() => {
+                if (backTarget === 'desktop') {
+                  setCover(null)
+                  return
+                }
+                setWelcomeKey((key) => key + 1)
+                setCover('welcome')
+              }}
+              onContinue={finish}
+            />
+          )}
+        </div>
+      ) : null}
+    </div>
+  )
+}

@@ -1,44 +1,356 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { dockActions } from '../../data/dockActions'
+import type { ProjectFilter } from '../../data/projects'
+import { useI18n } from '../../i18n/LanguageProvider'
+import { formatMenuClock, useSeoulClock } from '../HeroKV/Clock'
+import type { ModalOrigin } from '../HeroKV/types'
+import StatusCluster from './StatusCluster'
 import './MenuBar.css'
 
-const MENU_ITEMS = ['파일', '보기', '이동'] as const
+const MENU_IDS = ['portfolio', 'projects', 'profile', 'shortcuts', 'help'] as const
 
-function formatTime(date: Date) {
-  return date.toLocaleTimeString('ko-KR', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  })
+type MenuId = (typeof MENU_IDS)[number] | 'compact'
+type PanelId = MenuId | 'wifi' | 'battery' | 'control'
+
+interface MenuItem {
+  id: string
+  label: string
+  disabled?: boolean
+  href?: string
+  onSelect?: (origin: ModalOrigin) => void
 }
 
-export default function MenuBar() {
-  const [time, setTime] = useState(() => formatTime(new Date()))
+interface MenuGroup {
+  id: Exclude<MenuId, 'compact'>
+  label: string
+  items: MenuItem[]
+}
+
+export interface MenuBarProps {
+  overlay?: boolean
+  onContact?: (origin: ModalOrigin) => void
+  onResume?: (origin: ModalOrigin) => void
+  onOpenProjects?: (category: ProjectFilter, origin: ModalOrigin) => void
+  onOpenFolder?: () => void
+  onHome?: () => void
+  onChangeLanguage?: () => void
+  onReplayIntro?: () => void
+}
+
+function AppleLogo() {
+  return (
+    <svg className="menu-bar__logo" viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M11.18 8.42c.02-1.62 1.32-2.4 1.38-2.44-.76-1.1-1.94-1.25-2.36-1.27-1-.1-1.96.59-2.47.59-.52 0-1.3-.58-2.15-.56-.1 0-1.22.16-2.1.94-1.1 1.9-.28 4.7.78 6.24.52.76 1.14 1.6 1.96 1.57.78-.03 1.08-.5 2.02-.5.94 0 1.2.5 2.04.48.84-.01 1.38-.76 1.9-1.52.6-.86.84-1.7.86-1.74-.02-.01-1.64-.63-1.66-2.49ZM9.72 3.72c.42-.52.7-1.24.62-1.96-.6.03-1.34.4-1.78.92-.38.46-.72 1.2-.63 1.9.68.05 1.36-.34 1.79-.86Z"
+      />
+    </svg>
+  )
+}
+
+function originFrom(event: MouseEvent<HTMLButtonElement>): ModalOrigin {
+  const rect = event.currentTarget.getBoundingClientRect()
+  return {
+    x: rect.left + rect.width / 2,
+    y: rect.top + rect.height / 2,
+  }
+}
+
+function enabledItems(menu: HTMLElement) {
+  return [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])')]
+}
+
+export default function MenuBar({
+  overlay = false,
+  onContact,
+  onResume,
+  onOpenProjects,
+  onOpenFolder,
+  onHome,
+  onChangeLanguage,
+  onReplayIntro,
+}: MenuBarProps) {
+  const { t } = useI18n()
+  const now = useSeoulClock()
+  const clock = formatMenuClock(now)
+  const [openId, setOpenId] = useState<PanelId | null>(null)
+  const rootRef = useRef<HTMLElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const triggerRefs = useRef<Partial<Record<MenuId, HTMLButtonElement | null>>>({})
+  const baseId = useId()
+
+  const projectItem = (id: string, label: string, category: ProjectFilter): MenuItem => ({
+    id,
+    label,
+    disabled: !onOpenProjects,
+    onSelect: onOpenProjects ? (origin) => onOpenProjects(category, origin) : undefined,
+  })
+
+  const groups: MenuGroup[] = [
+    {
+      id: 'portfolio',
+      label: t('menuPortfolio'),
+      items: [
+        { id: 'intro', label: t('itemIntro'), disabled: true },
+        {
+          id: 'contact',
+          label: t('itemContact'),
+          disabled: !onContact,
+          onSelect: onContact,
+        },
+      ],
+    },
+    {
+      id: 'projects',
+      label: t('menuProjects'),
+      items: [
+        projectItem('all', t('itemAllProjects'), 'all'),
+        projectItem('website', t('itemWebsite'), 'website'),
+        projectItem('landing', t('itemLanding'), 'landing'),
+        projectItem('detail', t('itemDetail'), 'detail'),
+        projectItem('team', t('itemTeam'), 'team'),
+      ],
+    },
+    {
+      id: 'profile',
+      label: t('menuProfile'),
+      items: [
+        { id: 'about', label: t('itemAbout'), disabled: true },
+        { id: 'tools', label: t('itemTools'), disabled: true },
+        {
+          id: 'resume',
+          label: t('itemResume'),
+          disabled: !onResume,
+          onSelect: onResume,
+        },
+      ],
+    },
+    {
+      id: 'shortcuts',
+      label: t('menuShortcuts'),
+      items: [
+        { id: 'home', label: t('itemHome'), disabled: !onHome, onSelect: onHome ? () => onHome() : undefined },
+        {
+          id: 'folder',
+          label: t('itemProjectFolder'),
+          disabled: !onOpenFolder,
+          onSelect: onOpenFolder ? () => onOpenFolder() : undefined,
+        },
+        { id: 'profile-folder', label: t('itemProfileFolder'), disabled: true },
+        ...(onChangeLanguage
+          ? [{ id: 'language', label: t('itemChangeLanguage'), onSelect: () => onChangeLanguage() }]
+          : []),
+        ...(onReplayIntro
+          ? [{ id: 'replay', label: t('itemReplayIntro'), onSelect: () => onReplayIntro() }]
+          : []),
+      ],
+    },
+    {
+      id: 'help',
+      label: t('menuHelp'),
+      items: [
+        { id: 'guide', label: t('itemGuide'), disabled: true },
+        {
+          id: 'email',
+          label: t('itemEmail'),
+          href: `mailto:${dockActions.contact.email}`,
+        },
+      ],
+    },
+  ]
 
   useEffect(() => {
-    const tick = () => setTime(formatTime(new Date()))
-    tick()
-    const id = window.setInterval(tick, 30_000)
-    return () => window.clearInterval(id)
-  }, [])
+    if (!openId) return
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpenId(null)
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        const trigger = rootRef.current?.querySelector<HTMLButtonElement>(
+          `[aria-controls="${baseId}-${openId}"]`,
+        )
+        setOpenId(null)
+        trigger?.focus()
+        return
+      }
+
+      const menu = menuRef.current
+      if (!menu) return
+      const items = enabledItems(menu)
+      if (!items.length) return
+      const index = items.indexOf(document.activeElement as HTMLButtonElement)
+
+      if (event.key === 'ArrowDown') {
+        event.preventDefault()
+        items[(index + 1 + items.length) % items.length]?.focus()
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault()
+        items[(index - 1 + items.length) % items.length]?.focus()
+      } else if (event.key === 'Home') {
+        event.preventDefault()
+        items[0]?.focus()
+      } else if (event.key === 'End') {
+        event.preventDefault()
+        items[items.length - 1]?.focus()
+      } else if (
+        (event.key === 'ArrowRight' || event.key === 'ArrowLeft') &&
+        (MENU_IDS as readonly string[]).includes(openId)
+      ) {
+        event.preventDefault()
+        const current = MENU_IDS.indexOf(openId as (typeof MENU_IDS)[number])
+        if (current < 0) return
+        const direction = event.key === 'ArrowRight' ? 1 : -1
+        const next = MENU_IDS[(current + direction + MENU_IDS.length) % MENU_IDS.length]
+        setOpenId(next)
+      }
+    }
+
+    window.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('keydown', onKeyDown, true)
+    }
+  }, [baseId, openId])
+
+  useEffect(() => {
+    if (!openId) return
+    const frame = window.requestAnimationFrame(() => {
+      const panel = menuRef.current
+      const first = panel ? enabledItems(panel)[0] : undefined
+      ;(first ?? panel)?.focus()
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [openId])
+
+  const toggle = (id: PanelId) => {
+    setOpenId((current) => (current === id ? null : id))
+  }
+
+  const selectItem = (item: MenuItem, event: MouseEvent<HTMLButtonElement>) => {
+    if (item.disabled || !item.onSelect) return
+    item.onSelect(originFrom(event))
+    setOpenId(null)
+  }
+
+  const renderItems = (items: MenuItem[]) =>
+    items.map((item) =>
+      item.href ? (
+        <a
+          key={item.id}
+          role="menuitem"
+          className="menu-bar__option"
+          href={item.href}
+          tabIndex={-1}
+          onClick={() => setOpenId(null)}
+        >
+          {item.label}
+        </a>
+      ) : (
+        <button
+          key={item.id}
+          type="button"
+          role="menuitem"
+          className="menu-bar__option"
+          aria-disabled={item.disabled || undefined}
+          tabIndex={-1}
+          onClick={(event) => selectItem(item, event)}
+        >
+          {item.label}
+        </button>
+      ),
+    )
+
+  const renderPanel = (id: MenuId, label: string, content: ReactNode) =>
+    openId === id ? (
+      <div
+        ref={menuRef}
+        id={`${baseId}-${id}`}
+        className="menu-bar__dropdown"
+        role="menu"
+        aria-label={label}
+      >
+        {content}
+      </div>
+    ) : null
 
   return (
-    <header className="menu-bar" role="banner">
+    <header
+      ref={rootRef}
+      className={`menu-bar${overlay ? ' menu-bar--overlay' : ''}`}
+      role="banner"
+    >
       <div className="menu-bar__left">
-        <span className="menu-bar__brand">PORTFOLIO</span>
-        <nav className="menu-bar__nav" aria-label="메뉴">
-          {MENU_ITEMS.map((item) => (
-            <button key={item} type="button" className="menu-bar__item">
-              {item}
-            </button>
-          ))}
+        <AppleLogo />
+        <nav className="menu-bar__nav" aria-label={t('menuCompact')}>
+          {groups.map((group) => {
+            const expanded = openId === group.id
+            return (
+              <div key={group.id} className="menu-bar__slot">
+                <button
+                  ref={(node) => {
+                    triggerRefs.current[group.id] = node
+                  }}
+                  type="button"
+                  className="menu-bar__trigger"
+                  aria-haspopup="menu"
+                  aria-expanded={expanded}
+                  aria-controls={`${baseId}-${group.id}`}
+                  onClick={() => toggle(group.id)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'ArrowDown') {
+                      event.preventDefault()
+                      setOpenId(group.id)
+                    }
+                  }}
+                >
+                  {group.label}
+                </button>
+                {renderPanel(group.id, group.label, renderItems(group.items))}
+              </div>
+            )
+          })}
         </nav>
+
+        <div className="menu-bar__compact">
+          <button
+            ref={(node) => {
+              triggerRefs.current.compact = node
+            }}
+            type="button"
+            className="menu-bar__trigger"
+            aria-haspopup="menu"
+            aria-expanded={openId === 'compact'}
+            aria-controls={`${baseId}-compact`}
+            onClick={() => toggle('compact')}
+          >
+            {t('menuCompact')}
+          </button>
+          {renderPanel(
+            'compact',
+            t('menuCompact'),
+            groups.map((group) => (
+              <div key={group.id} className="menu-bar__group" role="group" aria-label={group.label}>
+                <p className="menu-bar__group-label">{group.label}</p>
+                {renderItems(group.items)}
+              </div>
+            )),
+          )}
+        </div>
       </div>
-      <div className="menu-bar__right">
-        <span className="menu-bar__year">2026</span>
-        <span className="menu-bar__time" aria-live="polite">
-          {time}
-        </span>
-      </div>
+
+      <StatusCluster
+        openId={openId}
+        baseId={baseId}
+        clockLabel={clock.label}
+        clockDateTime={clock.dateTime}
+        popoverRef={menuRef}
+        onToggle={toggle}
+      />
     </header>
   )
 }

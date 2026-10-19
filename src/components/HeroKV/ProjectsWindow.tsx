@@ -19,6 +19,7 @@ type ViewMode = 'grid' | 'list'
 interface ProjectsWindowProps {
   isClosing: boolean
   initialProjectId?: string | null
+  initialCategory?: ProjectFilter | null
   requestedProjectId?: string | null
   requestedProjectToken?: number
   onClose: () => void
@@ -127,12 +128,13 @@ function projectPath(id: string) {
 export default function ProjectsWindow({
   isClosing,
   initialProjectId = null,
+  initialCategory = null,
   requestedProjectId = null,
   requestedProjectToken = 0,
   onClose,
   onCloseComplete,
 }: ProjectsWindowProps) {
-  const [category, setCategory] = useState<ProjectFilter>('all')
+  const [category, setCategory] = useState<ProjectFilter>(initialCategory ?? 'all')
   const [query, setQuery] = useState('')
   const [view, setView] = useState<ViewMode>('grid')
   const [selectedId, setSelectedId] = useState<string | null>(initialProjectId)
