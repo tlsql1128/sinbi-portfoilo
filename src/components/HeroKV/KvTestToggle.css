@@ -1,0 +1,58 @@
+.kv-test {
+  position: fixed;
+  left: 16px;
+  bottom: 132px;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 12px;
+  border: 1px solid rgba(255, 226, 220, 0.55);
+  border-radius: 999px;
+  background: rgba(40, 32, 30, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  pointer-events: auto;
+}
+
+.kv-test__label {
+  margin-right: 2px;
+  color: rgba(255, 255, 255, 0.78);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.kv-test__btn {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+
+.kv-test__btn.is-on {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(255, 236, 232, 0.95);
+  color: #5c433c;
+}
+
+.kv-test__btn:hover:not(.is-on) {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+@media (max-width: 1199px) {
+  .kv-test {
+    bottom: 120px;
+    left: 12px;
+  }
+}

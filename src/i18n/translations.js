@@ -47,9 +47,11 @@ const ko = {
     languageBack: '뒤로',
     guideMenu: '상단 메뉴에서 원하는 페이지와\n기능을 빠르게 찾아보세요.',
     guideFolders: '폴더를 클릭해 프로젝트와\n디자이너 소개를 확인해 보세요.',
-    guidePlayer: '프로젝트를 미리 보고, 이미지를\n클릭해 상세 내용을 확인해 보세요.',
-    guideDock: 'Dock 아이콘을 클릭해 사용\n도구와 추가 정보를 살펴보세요.',
-    guideDone: '확인했어요',
+    guidePlayer: '프로젝트를 미리 보고, 이미지를 클릭해\n상세 내용을 확인해 보세요.',
+    guideDock: 'Dock 아이콘을 클릭해 사용 도구와\n추가 정보를 살펴보세요.',
+    guideNext: '다음',
+    guidePrev: '이전',
+    guideDone: '완료',
     guideClose: '사용 가이드 닫기',
 };
 const en = {
@@ -103,7 +105,9 @@ const en = {
     guideFolders: 'Click a folder to see projects\nand the designer.',
     guidePlayer: 'Preview a project, then click\nthe image for details.',
     guideDock: 'Click a Dock icon to see\ntools and more info.',
-    guideDone: 'Got it',
+    guideNext: 'Next',
+    guidePrev: 'Back',
+    guideDone: 'Done',
     guideClose: 'Close guide',
 };
 export const translations = { ko, en };

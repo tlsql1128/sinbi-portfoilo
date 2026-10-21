@@ -3,8 +3,9 @@ import arrowSrc from '../../assets/images/Arrow.svg'
 import { useI18n } from '../../i18n/LanguageProvider'
 import './CoachMarks.css'
 
-type SpotId = 'menu' | 'folders' | 'player' | 'dock'
+type SpotId = 'menu' | 'player' | 'folders' | 'dock'
 type Direction = 'up' | 'down' | 'left' | 'right'
+
 interface Box {
   x: number
   y: number
@@ -12,27 +13,46 @@ interface Box {
   h: number
 }
 
-interface Spot {
+interface StepDef {
   id: SpotId
-  hole: Box
+  selector: string
   radius: number
-  label: Box
   dir: Direction
 }
 
-interface GuideLayout {
-  spots: Spot[]
-  done: Box
+interface Hole extends Box {
+  id: SpotId
+  radius: number
 }
 
-const TARGETS: { id: SpotId; selector: string; radius: number; pad: number }[] = [
-  { id: 'menu', selector: '.menu-bar', radius: 0, pad: 0 },
-  { id: 'player', selector: '.kv-player', radius: 22, pad: 8 },
-  { id: 'folders', selector: '.kv-files', radius: 18, pad: 8 },
-  { id: 'dock', selector: '.tool-dock', radius: 28, pad: 8 },
+interface Callout extends Box {
+  dir: Direction
+  length: number
+}
+
+interface GuideLayout {
+  stepId: SpotId
+  hole: Hole
+  callout: Callout
+  navTop: number
+  steps: SpotId[]
+  width: number
+  height: number
+}
+
+const STEPS: StepDef[] = [
+  { id: 'menu', selector: '.menu-bar', radius: 0, dir: 'up' },
+  { id: 'player', selector: '.kv-player', radius: 22, dir: 'right' },
+  { id: 'folders', selector: '.kv-files', radius: 18, dir: 'right' },
+  { id: 'dock', selector: '.tool-dock', radius: 28, dir: 'down' },
 ]
 
 const FADE_MS = 260
+const TEXT_GAP = 10
+const TIP_GAP = 12
+const ARROW_H = 100
+const ARROW_V = 72
+const MARGIN = 16
 
 function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -40,6 +60,10 @@ function prefersReducedMotion() {
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value))
+}
+
+function arrowThick(length: number) {
+  return (length * 15) / 66
 }
 
 function visibleEnough(rect: DOMRect) {
@@ -50,132 +74,134 @@ function visibleEnough(rect: DOMRect) {
   return seenW > 28 && seenH > 28 && rect.width > 8 && rect.height > 8
 }
 
+function overlaps(a: Box, b: Box, gap = 0) {
+  return a.x < b.x + b.w + gap && a.x + a.w + gap > b.x && a.y < b.y + b.h + gap && a.y + a.h + gap > b.y
+}
+
 function keepInside(box: Box, width: number, height: number) {
   return {
     ...box,
-    x: clamp(box.x, 16, Math.max(16, width - box.w - 16)),
-    y: clamp(box.y, 16, Math.max(16, height - box.h - 16)),
+    x: clamp(box.x, MARGIN, Math.max(MARGIN, width - box.w - MARGIN)),
+    y: clamp(box.y, MARGIN, Math.max(MARGIN, height - box.h - MARGIN)),
   }
 }
 
-const TIP_GAP = 8
-const TEXT_GAP = 12
-const ARROW_H = 180
-const ARROW_V = 112
-
-function arrowLen(dir: Direction) {
-  return dir === 'up' || dir === 'down' ? ARROW_V : ARROW_H
-}
-
-function arrowThick(dir: Direction) {
-  return (arrowLen(dir) * 15) / 214
-}
-
-function calloutSize(text: Box, dir: Direction) {
-  const length = arrowLen(dir)
-  const thick = arrowThick(dir)
-  if (dir === 'left' || dir === 'right') return { w: text.w + TEXT_GAP + length, h: Math.max(text.h, thick) }
+function calloutSize(text: Box, dir: Direction, length: number) {
+  const thick = arrowThick(length)
+  if (dir === 'left' || dir === 'right') {
+    return { w: text.w + TEXT_GAP + length, h: Math.max(text.h, thick) }
+  }
   return { w: Math.max(text.w, thick), h: text.h + TEXT_GAP + length }
 }
 
-function buildLayout(
-  holes: { id: SpotId; hole: Box; radius: number }[],
-  sizes: Record<SpotId, Box>,
-  width: number,
-  height: number,
-  obstacles: Box[] = [],
-  doneSize: { w: number; h: number } = { w: 112, h: 42 },
-): GuideLayout {
-  const byId = Object.fromEntries(holes.map((item) => [item.id, item])) as Partial<
-    Record<SpotId, { id: SpotId; hole: Box; radius: number }>
-  >
-  const dockHole = byId.dock?.hole
-  const dockTop = dockHole ? dockHole.y + 8 : height - 130
-  const spots: Spot[] = []
-
-  const place = (id: SpotId, label: Box, dir: Direction) => {
-    const item = byId[id]
-    if (!item) return
-    spots.push({ id, hole: item.hole, radius: item.radius, label: keepInside(label, width, height), dir })
-  }
-
-  if (byId.menu) {
-    const size = calloutSize(sizes.menu, 'up')
-    const y = byId.menu.hole.y + byId.menu.hole.h + TIP_GAP
-    const leftEdge = obstacles
-      .filter((item) => item.y < height * 0.5 && item.x + item.w < width * 0.5)
-      .reduce((max, item) => Math.max(max, item.x + item.w), 24)
-    const rightEdge = (byId.player?.hole.x ?? width) - 28
-    const x = clamp(
-      (leftEdge + rightEdge) / 2 - size.w / 2,
-      leftEdge + 16,
-      Math.max(leftEdge + 16, rightEdge - size.w),
-    )
-    place('menu', { x, y, ...size }, 'up')
-  }
-  if (byId.player) {
-    const hole = byId.player.hole
-    const size = calloutSize(sizes.player, 'right')
-    const x = hole.x - TIP_GAP - size.w
-    const menuSpot = spots.find((spot) => spot.id === 'menu')
-    const menuBottom = menuSpot ? menuSpot.label.y + menuSpot.label.h : hole.y
-    const brandTop = obstacles
-      .filter((item) => item.w > 280 && item.y > menuBottom)
-      .reduce((min, item) => Math.min(min, item.y), hole.y + hole.h)
-    const belowMenu = menuBottom + 16
-    const aboveBrand = brandTop - size.h - 16
-    const y = belowMenu + size.h <= brandTop - 12 ? belowMenu : aboveBrand
-    const mid = y + size.h / 2
-    if (x >= 16 && mid >= hole.y && mid <= hole.y + hole.h) place('player', { x, y, ...size }, 'right')
-    else {
-      const below = calloutSize(sizes.player, 'up')
-      place('player', { x: Math.max(16, hole.x), y: hole.y + hole.h + TIP_GAP, ...below }, 'up')
-    }
-  }
-  if (byId.folders) {
-    const hole = byId.folders.hole
-    const size = calloutSize(sizes.folders, 'right')
-    const x = hole.x - TIP_GAP - size.w
-    const y = hole.y + hole.h * 0.42 - size.h / 2
-    if (x >= 16) place('folders', { x, y, ...size }, 'right')
-    else {
-      const below = calloutSize(sizes.folders, 'up')
-      place('folders', { x: 16, y: hole.y + hole.h + TIP_GAP, ...below }, 'up')
-    }
-  }
-  if (dockHole) {
-    const size = calloutSize(sizes.dock, 'down')
-    const y = dockTop - TIP_GAP - size.h
-    const leftEdge = obstacles
-      .filter((item) => item.x + item.w < width * 0.45)
-      .reduce((max, item) => Math.max(max, item.x + item.w), 16)
-    let x = leftEdge + 24
-    const minArrow = dockHole.x + 48
-    const maxArrow = dockHole.x + dockHole.w - 48
-    if (x + size.w / 2 < minArrow) x = minArrow - size.w / 2
-    if (x + size.w / 2 > maxArrow) x = maxArrow - size.w / 2
-    place('dock', { x, y, ...size }, 'down')
-  }
-
-  const dockSpot = spots.find((spot) => spot.id === 'dock')
-  const folderSpot = spots.find((spot) => spot.id === 'folders')
-  const above = dockSpot ? dockSpot.label.y + sizes.dock.h + 12 : dockTop - doneSize.h - 40
-  const below = folderSpot ? folderSpot.label.y - 12 : dockTop - 18
-  const doneY = below - above >= doneSize.h ? above + (below - above - doneSize.h) / 2 : dockTop - 18 - doneSize.h
-  const done = {
-    x: Math.round((width - doneSize.w) / 2),
-    y: clamp(doneY, 72, height - doneSize.h - 16),
-    w: doneSize.w,
-    h: doneSize.h,
-  }
-
-  return { spots, done }
+function readHole(step: StepDef, width: number, height: number): Hole | null {
+  const node = document.querySelector(step.selector)
+  if (!node) return null
+  const rect = node.getBoundingClientRect()
+  if (!visibleEnough(rect)) return null
+  const x = Math.max(0, Math.floor(rect.left))
+  const y = Math.max(0, Math.floor(rect.top))
+  const right = Math.min(width, Math.ceil(rect.right))
+  const bottom = Math.min(height, Math.ceil(rect.bottom))
+  const computed = parseFloat(getComputedStyle(node).borderTopLeftRadius) || 0
+  const radius = step.radius === 0 ? 0 : Math.max(computed, step.radius)
+  return { id: step.id, x, y, w: Math.max(2, right - x), h: Math.max(2, bottom - y), radius }
 }
 
-function GuideArrow({ dir }: { dir: Direction }) {
+function readAnchor(selector: string): Box | null {
+  const node = document.querySelector(selector)
+  if (!node) return null
+  const rect = node.getBoundingClientRect()
+  if (!visibleEnough(rect)) return null
+  return {
+    x: Math.round(rect.left),
+    y: Math.round(rect.top),
+    w: Math.round(rect.width),
+    h: Math.round(rect.height),
+  }
+}
+
+function placeCallout(
+  step: StepDef,
+  hole: Hole,
+  text: Box,
+  width: number,
+  height: number,
+  blocks: Box[],
+): Callout {
+  const vertical = step.dir === 'up' || step.dir === 'down'
+  const room = vertical
+    ? height
+    : step.dir === 'right'
+      ? hole.x - MARGIN - text.w - TEXT_GAP - TIP_GAP
+      : width - (hole.x + hole.w) - MARGIN - text.w - TEXT_GAP - TIP_GAP
+  let length = vertical ? ARROW_V : clamp(Math.round(room), 64, ARROW_H)
+  let size = calloutSize(text, step.dir, length)
+  let x = 0
+  let y = 0
+
+  if (step.dir === 'up') {
+    // STEP 01: left under the menu; may overlap the dimmed calendar. Same arrow length as other steps.
+    const calendar = readAnchor('.kv-calendar') ?? readAnchor('.kv-widget-stack')
+    length = ARROW_V
+    size = calloutSize(text, step.dir, length)
+    y = hole.y + hole.h + TIP_GAP
+    x = calendar
+      ? clamp(calendar.x, MARGIN, Math.max(MARGIN, width - size.w - MARGIN))
+      : MARGIN + 24
+  } else if (step.dir === 'down') {
+    x = hole.x + hole.w / 2 - size.w / 2 - 20
+    y = hole.y - TIP_GAP - size.h
+  } else if (step.dir === 'right') {
+    x = hole.x - TIP_GAP - size.w
+    y = hole.y + hole.h / 2 - size.h / 2
+  } else {
+    x = hole.x + hole.w + TIP_GAP
+    y = hole.y + hole.h / 2 - size.h / 2
+  }
+
+  let box: Box = keepInside({ x, y, ...size }, width, height)
+  if (overlaps(box, hole, 4)) {
+    if (step.dir === 'right') box = { ...box, x: hole.x - TIP_GAP - size.w }
+    if (step.dir === 'left') box = { ...box, x: hole.x + hole.w + TIP_GAP }
+    if (step.dir === 'up') box = { ...box, y: hole.y + hole.h + TIP_GAP }
+    if (step.dir === 'down') box = { ...box, y: hole.y - TIP_GAP - size.h }
+    box = keepInside(box, width, height)
+  }
+
+  for (const block of blocks) {
+    if (!overlaps(box, block, 12)) continue
+    if (step.dir === 'up') {
+      // Keep STEP 01 in the left / above-calendar band; only nudge horizontally.
+      const left = block.x - 12 - box.w
+      const right = block.x + block.w + 12
+      if (right + box.w <= width - MARGIN) box = { ...box, x: right }
+      else if (left >= MARGIN) box = { ...box, x: left }
+      box = keepInside(box, width, height)
+      continue
+    }
+    const above = block.y - 12 - box.h
+    const below = block.y + block.h + 12
+    const left = block.x - 12 - box.w
+    if (step.dir === 'right' && left >= MARGIN) box = { ...box, x: left }
+    else if (above >= MARGIN) box = { ...box, y: above }
+    else box = { ...box, y: below }
+    box = keepInside(box, width, height)
+  }
+
+  if (step.dir === 'down') {
+    const minX = hole.x + 28 - box.w / 2
+    const maxX = hole.x + hole.w - 28 - box.w / 2
+    box = { ...box, x: clamp(box.x, Math.min(minX, maxX), Math.max(minX, maxX)) }
+    box = keepInside(box, width, height)
+  }
+
+  return { ...box, dir: step.dir, length }
+}
+
+function GuideArrow({ dir, length }: { dir: Direction; length: number }) {
   const vertical = dir === 'up' || dir === 'down'
-  const length = arrowLen(dir)
-  const thick = arrowThick(dir)
+  const thick = arrowThick(length)
   const turn = dir === 'up' ? -90 : dir === 'down' ? 90 : dir === 'left' ? 180 : 0
   return (
     <span
@@ -190,35 +216,31 @@ function GuideArrow({ dir }: { dir: Direction }) {
         style={{
           width: length,
           height: thick,
-          ...(turn === 0 ? {} : { transform: `translate(-50%, -50%) rotate(${turn}deg)` }),
+          transform: turn === 0 ? undefined : `translate(-50%, -50%) rotate(${turn}deg)`,
         }}
       />
     </span>
   )
 }
 
-function ringBox(hole: Box, width: number, height: number) {
-  const x = clamp(hole.x - 1, 0.5, width - 2)
-  const y = clamp(hole.y - 1, 0.5, height - 2)
-  const right = clamp(hole.x + hole.w + 1, x + 2, width - 0.5)
-  const bottom = clamp(hole.y + hole.h + 1, y + 2, height - 0.5)
-  return { x, y, w: right - x, h: bottom - y }
-}
-
 export default function CoachMarks({ onClose }: { onClose: () => void }) {
   const { t } = useI18n()
-  const maskId = `coach-mask-${useId().replace(/:/g, '')}`
-  const doneRef = useRef<HTMLButtonElement>(null)
-  const noteRefs = useRef<Partial<Record<SpotId, HTMLParagraphElement | null>>>({})
+  const labelId = useId()
+  const noteRef = useRef<HTMLParagraphElement>(null)
+  const navRef = useRef<HTMLDivElement>(null)
+  const primaryRef = useRef<HTMLButtonElement>(null)
+  const [stepId, setStepId] = useState<SpotId>('menu')
   const [layout, setLayout] = useState<GuideLayout | null>(null)
   const [shown, setShown] = useState(false)
   const [leaving, setLeaving] = useState(false)
+  const [motion, setMotion] = useState(false)
   const copy: Record<SpotId, string> = {
     menu: t('guideMenu'),
-    folders: t('guideFolders'),
     player: t('guidePlayer'),
+    folders: t('guideFolders'),
     dock: t('guideDock'),
   }
+  const lines = copy[stepId].split('\n')
 
   const close = () => {
     if (leaving) return
@@ -246,35 +268,34 @@ export default function CoachMarks({ onClose }: { onClose: () => void }) {
     const measure = () => {
       const width = window.innerWidth
       const height = window.innerHeight
-      const holes = TARGETS.flatMap((target) => {
-        const node = document.querySelector(target.selector)
-        if (!node) return []
-        const rect = node.getBoundingClientRect()
-        if (!visibleEnough(rect)) return []
-        const x = Math.max(0, rect.left - target.pad)
-        const y = Math.max(0, rect.top - target.pad)
-        const right = Math.min(width, rect.right + target.pad)
-        const bottom = Math.min(height, rect.bottom + target.pad)
-        return [{ id: target.id, radius: target.radius, hole: { x, y, w: right - x, h: bottom - y } }]
+      const holes = STEPS.flatMap((step) => {
+        const hole = readHole(step, width, height)
+        return hole ? [hole] : []
       })
-      const sizes = Object.fromEntries(
-        holes.map((item) => {
-          const node = noteRefs.current[item.id]
-          return [item.id, { x: 0, y: 0, w: node?.offsetWidth || 220, h: node?.offsetHeight || 52 }]
-        }),
-      ) as Record<SpotId, Box>
-      const obstacles = ['.kv-calendar', '.kv-weather', '.kv-memo', '.kv-brand'].flatMap((selector) => {
-        const node = document.querySelector(selector)
-        if (!node) return []
-        const rect = node.getBoundingClientRect()
-        if (!visibleEnough(rect)) return []
-        return [{ x: rect.left, y: rect.top, w: rect.width, h: rect.height }]
-      })
-      const doneSize = {
-        w: doneRef.current?.offsetWidth || 112,
-        h: doneRef.current?.offsetHeight || 42,
+      if (holes.length === 0) return
+      const steps = holes.map((hole) => hole.id)
+      const currentId = steps.includes(stepId) ? stepId : steps[0]
+      if (currentId !== stepId) {
+        setStepId(currentId)
+        return
       }
-      const next = buildLayout(holes, sizes, width, height, obstacles, doneSize)
+      const step = STEPS.find((item) => item.id === currentId) ?? STEPS[0]
+      const hole = holes.find((item) => item.id === currentId)
+      const note = noteRef.current
+      if (!hole || !note) return
+      const text = { x: 0, y: 0, w: note.offsetWidth || 240, h: note.offsetHeight || 42 }
+      const navH = navRef.current?.offsetHeight || 52
+      const navW = navRef.current?.offsetWidth || 280
+      const dock = holes.find((item) => item.id === 'dock')
+      const reserve = TIP_GAP + 46 + TEXT_GAP + ARROW_V + 22
+      const navTop = clamp(
+        (dock ? dock.y - Math.max(150, reserve) - navH : height - navH - 28) - 60,
+        64,
+        Math.max(64, height - navH - MARGIN),
+      )
+      const navBox = { x: (width - navW) / 2, y: navTop, w: navW, h: navH }
+      const callout = placeCallout(step, hole, text, width, height, [navBox])
+      const next: GuideLayout = { stepId: currentId, hole, callout, navTop, steps, width, height }
       setLayout((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next))
     }
 
@@ -284,18 +305,16 @@ export default function CoachMarks({ onClose }: { onClose: () => void }) {
       if (alive) measure()
     })
     const observer = new ResizeObserver(measure)
-    TARGETS.forEach((target) => {
-      const node = document.querySelector(target.selector)
+    STEPS.forEach((step) => {
+      const node = document.querySelector(step.selector)
       if (node) observer.observe(node)
     })
-    ;['.kv-calendar', '.kv-weather', '.kv-memo', '.kv-brand'].forEach((selector) => {
+    ;['.kv-calendar', '.kv-widget-stack'].forEach((selector) => {
       const node = document.querySelector(selector)
       if (node) observer.observe(node)
     })
-    Object.values(noteRefs.current).forEach((node) => {
-      if (node) observer.observe(node)
-    })
-    if (doneRef.current) observer.observe(doneRef.current)
+    if (noteRef.current) observer.observe(noteRef.current)
+    if (navRef.current) observer.observe(navRef.current)
     window.addEventListener('resize', measure)
     window.addEventListener('scroll', measure, true)
     return () => {
@@ -304,110 +323,127 @@ export default function CoachMarks({ onClose }: { onClose: () => void }) {
       window.removeEventListener('resize', measure)
       window.removeEventListener('scroll', measure, true)
     }
-  }, [])
+  }, [stepId, copy.menu, copy.player, copy.folders, copy.dock])
 
   useEffect(() => {
     if (!layout) return
-    const frame = window.requestAnimationFrame(() => setShown(true))
-    doneRef.current?.focus()
+    const frame = window.requestAnimationFrame(() => {
+      setShown(true)
+      setMotion(true)
+    })
     return () => window.cancelAnimationFrame(frame)
   }, [layout])
 
-  const width = layout ? window.innerWidth : 0
-  const height = layout ? window.innerHeight : 0
+  useEffect(() => {
+    primaryRef.current?.focus()
+  }, [stepId])
+
+  const synced = layout?.stepId === stepId ? layout : null
+  const steps = synced?.steps ?? layout?.steps ?? STEPS.map((step) => step.id)
+  const index = Math.max(0, steps.indexOf(stepId))
+  const last = index >= steps.length - 1
+  const callout = synced?.callout ?? null
+  const arrowFirst = callout ? callout.dir === 'up' || callout.dir === 'left' : false
+  const go = (nextIndex: number) => {
+    const next = steps[nextIndex]
+    if (next) setStepId(next)
+  }
+
+  const note = (
+    <p ref={noteRef} id={labelId} className={`coach__note coach__note--${callout?.dir ?? STEPS.find((step) => step.id === stepId)?.dir ?? 'up'}`}>
+      {lines.map((line) => (
+        <span key={line} className="coach__line">
+          {line}
+        </span>
+      ))}
+    </p>
+  )
+  const arrow = callout ? <GuideArrow dir={callout.dir} length={callout.length} /> : null
 
   return (
     <div
-      className={`coach${shown && !leaving ? ' is-in' : ''}${leaving ? ' is-out' : ''}`}
+      className={`coach${shown && !leaving ? ' is-in' : ''}${leaving ? ' is-out' : ''}${motion ? ' is-ready' : ''}`}
       role="dialog"
       aria-modal="true"
-      aria-label={t('itemIntro')}
+      aria-labelledby={labelId}
     >
-      <svg
-        className="coach__shade"
-        width={width}
-        height={height}
-        viewBox={width > 0 ? `0 0 ${width} ${height}` : undefined}
-        aria-hidden="true"
-      >
-        <defs>
-          <mask id={maskId}>
-            <rect width={width} height={height} fill="white" />
-            {layout?.spots.map((spot) => (
+      {layout ? (
+        <svg
+          className="coach__shade"
+          width={layout.width}
+          height={layout.height}
+          viewBox={`0 0 ${layout.width} ${layout.height}`}
+          aria-hidden="true"
+        >
+          <defs>
+            <mask id={labelId.replace(/:/g, '') + '-mask'}>
+              <rect width={layout.width} height={layout.height} fill="white" />
               <rect
-                key={spot.id}
-                x={spot.hole.x}
-                y={spot.hole.y}
-                width={spot.hole.w}
-                height={spot.hole.h}
-                rx={spot.radius}
+                className="coach__hole"
+                x={layout.hole.x}
+                y={layout.hole.y}
+                width={layout.hole.w}
+                height={layout.hole.h}
+                rx={layout.hole.radius}
                 fill="black"
               />
-            ))}
-          </mask>
-        </defs>
-        <rect width={width} height={height} fill="rgba(0, 0, 0, 0.68)" mask={`url(#${maskId})`} />
-        {layout?.spots.map((spot) => {
-          const ring = ringBox(spot.hole, width, height)
-          return (
-            <g key={spot.id}>
-              <rect
-                className="coach__ring"
-                x={ring.x}
-                y={ring.y}
-                width={ring.w}
-                height={ring.h}
-                rx={spot.radius}
-              />
-            </g>
-          )
-        })}
-      </svg>
+            </mask>
+          </defs>
+          <rect
+            width={layout.width}
+            height={layout.height}
+            fill="rgba(0, 0, 0, 0.86)"
+            mask={`url(#${labelId.replace(/:/g, '')}-mask)`}
+          />
+          <rect
+            className="coach__ring"
+            x={layout.hole.x + 0.5}
+            y={layout.hole.y + 0.5}
+            width={Math.max(0, layout.hole.w - 1)}
+            height={Math.max(0, layout.hole.h - 1)}
+            rx={layout.hole.radius}
+          />
+        </svg>
+      ) : null}
 
-      {(Object.keys(copy) as SpotId[]).map((id) => {
-        const spot = layout?.spots.find((item) => item.id === id)
-        const dir = spot?.dir ?? (id === 'menu' ? 'up' : id === 'dock' ? 'down' : 'right')
-        const arrowFirst = dir === 'up' || dir === 'left'
-        const note = (
-          <p
-            ref={(node) => {
-              noteRefs.current[id] = node
-            }}
-            className="coach__note"
-          >
-            {copy[id].split('\n').map((line) => (
-              <span key={line} className="coach__line">
-                {line}
-              </span>
-            ))}
-          </p>
-        )
-        return (
-          <div
-            key={id}
-            className={`coach__callout coach__callout--${dir}`}
-            style={
-              spot
-                ? { left: spot.label.x, top: spot.label.y, visibility: 'visible' }
-                : { left: 16, top: 16, visibility: 'hidden' }
-            }
-          >
-            {arrowFirst ? <GuideArrow dir={dir} /> : null}
-            {note}
-            {arrowFirst ? null : <GuideArrow dir={dir} />}
-          </div>
-        )
-      })}
-
-      <button
-        ref={doneRef}
-        type="button"
-        className="coach__done"
-        style={layout ? { left: layout.done.x, top: layout.done.y } : undefined}
-        onClick={close}
+      <div
+        key={stepId}
+        className={`coach__callout coach__callout--${callout?.dir ?? 'up'}`}
+        style={
+          callout
+            ? { left: callout.x, top: callout.y, visibility: 'visible' }
+            : { left: 0, top: 0, visibility: 'hidden' }
+        }
       >
-        {t('guideDone')}
-      </button>
+        {arrowFirst ? arrow : null}
+        {note}
+        {arrowFirst ? null : arrow}
+      </div>
+
+      <div ref={navRef} className="coach__nav" style={{ top: layout?.navTop ?? -999 }}>
+        <button
+          type="button"
+          className="coach__btn coach__btn--prev"
+          aria-label="이전 단계"
+          disabled={index <= 0}
+          onClick={() => go(index - 1)}
+        >
+          <span aria-hidden="true">←</span>
+        </button>
+        <span className="coach__count">
+          {String(index + 1).padStart(2, '0')} / {String(steps.length).padStart(2, '0')}
+        </span>
+        <button
+          ref={primaryRef}
+          type="button"
+          className="coach__btn coach__btn--next"
+          aria-label={last ? '가이드 완료' : '다음 단계'}
+          onClick={last ? close : () => go(index + 1)}
+        >
+          <span aria-hidden="true">{last ? '✓' : '→'}</span>
+        </button>
+      </div>
+
     </div>
   )
 }

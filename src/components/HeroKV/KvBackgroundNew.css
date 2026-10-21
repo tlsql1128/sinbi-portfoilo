@@ -1,0 +1,46 @@
+.kv-new {
+  background: #f4efe8;
+}
+
+.kv-new__frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/*
+  Shared stage for kv-1 + four ribbon layers (1–4).
+  Aspect ratio comes from kv-paths.svg artboard (1920×970).
+  Ribbon sources are 1672×941 and stretch to fill that artboard.
+*/
+.kv-new__stage {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  aspect-ratio: 1920 / 970;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.kv-new__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: fill;
+  object-position: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.kv-new__svg {
+  overflow: visible;
+}
+
+.kv-new__canvas {
+  /* Same fill behavior as the former SVG layer */
+  object-fit: fill;
+}

@@ -11,8 +11,15 @@ import ToolDock from './ToolDock'
 import ToolModal from './ToolModal'
 import type { ModalOrigin } from './types'
 import KvBackground from './KvBackground'
+import KvBackgroundNew from './KvBackgroundNew'
+import KvTestToggle from './KvTestToggle'
 import CoachMarks from './CoachMarks'
+import { KV_EXPERIENCE_DEFAULT, KV_EXPERIENCE_STORAGE_KEY, type KvExperience } from './kvExperience'
+import { prefetchKvRibbonAssets } from './kvRibbonAssets'
 import './HeroKV.css'
+
+// Warm ribbon assets even while original KV is showing, so new-mode appear starts immediately.
+prefetchKvRibbonAssets()
 
 type OpenModal =
   | { kind: 'tool'; id: string }
@@ -65,7 +72,25 @@ export default function HeroKV({ onChangeLanguage, onReplayIntro }: HeroKVProps)
   const [projectsClosing, setProjectsClosing] = useState(false)
   const [origin, setOrigin] = useState<ModalOrigin | null>(null)
   const [guideOpen, setGuideOpen] = useState(false)
+  const [kvExperience, setKvExperience] = useState<KvExperience>(() => {
+    if (!import.meta.env.DEV) return KV_EXPERIENCE_DEFAULT
+    try {
+      const saved = window.sessionStorage.getItem(KV_EXPERIENCE_STORAGE_KEY)
+      return saved === 'new' || saved === 'original' ? saved : KV_EXPERIENCE_DEFAULT
+    } catch {
+      return KV_EXPERIENCE_DEFAULT
+    }
+  })
   const openRef = useRef<string | null>(null)
+
+  const changeKvExperience = useCallback((next: KvExperience) => {
+    setKvExperience(next)
+    try {
+      window.sessionStorage.setItem(KV_EXPERIENCE_STORAGE_KEY, next)
+    } catch {
+      /* ignore quota / private mode */
+    }
+  }, [])
 
   const selectedTool =
     open?.kind === 'tool' ? (tools.find((tool) => tool.id === open.id) ?? null) : null
@@ -146,7 +171,8 @@ export default function HeroKV({ onChangeLanguage, onReplayIntro }: HeroKVProps)
 
   return (
     <section className="hero-kv" aria-label="Key Visual">
-      <KvBackground />
+      {kvExperience === 'new' ? <KvBackgroundNew /> : <KvBackground />}
+      <KvTestToggle value={kvExperience} onChange={changeKvExperience} />
 
       {isProjectDetail ? null : (
         <MenuBar
