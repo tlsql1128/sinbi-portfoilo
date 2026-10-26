@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import projectsFolderImage from '../../assets/images/projects.webp'
 import {
   projectCategories,
   projects,
   type Project,
   type ProjectFilter,
 } from '../../data/projects'
+import { folderIconsForWallpaper } from './folderTheme'
 import ProjectDetailView from './ProjectDetail'
+import type { WallpaperId } from './wallpaper'
 import './ProjectsWindow.css'
 
 function projectCategoryLine(project: Project) {
@@ -18,6 +19,7 @@ type ViewMode = 'grid' | 'list'
 
 interface ProjectsWindowProps {
   isClosing: boolean
+  wallpaperId: WallpaperId
   initialProjectId?: string | null
   initialCategory?: ProjectFilter | null
   requestedProjectId?: string | null
@@ -127,6 +129,7 @@ function projectPath(id: string) {
 
 export default function ProjectsWindow({
   isClosing,
+  wallpaperId,
   initialProjectId = null,
   initialCategory = null,
   requestedProjectId = null,
@@ -134,6 +137,7 @@ export default function ProjectsWindow({
   onClose,
   onCloseComplete,
 }: ProjectsWindowProps) {
+  const projectsFolderImage = folderIconsForWallpaper(wallpaperId).projects
   const [category, setCategory] = useState<ProjectFilter>(initialCategory ?? 'all')
   const [query, setQuery] = useState('')
   const [view, setView] = useState<ViewMode>('grid')

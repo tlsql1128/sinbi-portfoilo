@@ -52,6 +52,12 @@
   animation: coach-in 220ms ease;
 }
 
+/* Final step: guide chrome absorbs clicks so outside-dismiss does not fire on tip/nav. */
+.coach.is-final-step .coach__nav,
+.coach__callout.is-final .coach__note {
+  pointer-events: auto;
+}
+
 .coach__callout--up,
 .coach__callout--down {
   flex-direction: column;

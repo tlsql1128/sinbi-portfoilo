@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import arrowSrc from '../../assets/images/Arrow.svg'
+import arrowSrc from '../../assets/images/ui/Arrow.svg'
 import { useI18n } from '../../i18n/LanguageProvider'
 import './CoachMarks.css'
 
@@ -226,9 +226,12 @@ function GuideArrow({ dir, length }: { dir: Direction; length: number }) {
 export default function CoachMarks({ onClose }: { onClose: () => void }) {
   const { t } = useI18n()
   const labelId = useId()
+  const rootRef = useRef<HTMLDivElement>(null)
   const noteRef = useRef<HTMLParagraphElement>(null)
+  const calloutRef = useRef<HTMLDivElement>(null)
   const navRef = useRef<HTMLDivElement>(null)
   const primaryRef = useRef<HTMLButtonElement>(null)
+  const closeRef = useRef<() => void>(() => {})
   const [stepId, setStepId] = useState<SpotId>('menu')
   const [layout, setLayout] = useState<GuideLayout | null>(null)
   const [shown, setShown] = useState(false)
@@ -247,6 +250,7 @@ export default function CoachMarks({ onClose }: { onClose: () => void }) {
     setLeaving(true)
     window.setTimeout(onClose, prefersReducedMotion() ? 0 : FADE_MS)
   }
+  closeRef.current = close
 
   useEffect(() => {
     const previous = document.body.style.overflow
@@ -255,14 +259,14 @@ export default function CoachMarks({ onClose }: { onClose: () => void }) {
       if (event.key !== 'Escape') return
       event.preventDefault()
       event.stopPropagation()
-      close()
+      closeRef.current()
     }
     window.addEventListener('keydown', onKey)
     return () => {
       document.body.style.overflow = previous
       window.removeEventListener('keydown', onKey)
     }
-  }, [leaving])
+  }, [])
 
   useLayoutEffect(() => {
     const measure = () => {
@@ -349,6 +353,30 @@ export default function CoachMarks({ onClose }: { onClose: () => void }) {
     if (next) setStepId(next)
   }
 
+  // Step 4 only: empty-area click dismisses via the same close path as the check button.
+  useEffect(() => {
+    if (!last || leaving) return
+    const root = rootRef.current
+    if (!root) return
+
+    const isGuideChrome = (target: EventTarget | null) => {
+      if (!(target instanceof Node)) return false
+      if (navRef.current?.contains(target)) return true
+      if (calloutRef.current?.contains(target)) return true
+      return false
+    }
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (isGuideChrome(event.target)) return
+      event.preventDefault()
+      event.stopPropagation()
+      closeRef.current()
+    }
+
+    root.addEventListener('pointerdown', onPointerDown)
+    return () => root.removeEventListener('pointerdown', onPointerDown)
+  }, [last, leaving])
+
   const note = (
     <p ref={noteRef} id={labelId} className={`coach__note coach__note--${callout?.dir ?? STEPS.find((step) => step.id === stepId)?.dir ?? 'up'}`}>
       {lines.map((line) => (
@@ -362,7 +390,8 @@ export default function CoachMarks({ onClose }: { onClose: () => void }) {
 
   return (
     <div
-      className={`coach${shown && !leaving ? ' is-in' : ''}${leaving ? ' is-out' : ''}${motion ? ' is-ready' : ''}`}
+      ref={rootRef}
+      className={`coach${shown && !leaving ? ' is-in' : ''}${leaving ? ' is-out' : ''}${motion ? ' is-ready' : ''}${last ? ' is-final-step' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby={labelId}
@@ -408,7 +437,8 @@ export default function CoachMarks({ onClose }: { onClose: () => void }) {
 
       <div
         key={stepId}
-        className={`coach__callout coach__callout--${callout?.dir ?? 'up'}`}
+        ref={calloutRef}
+        className={`coach__callout coach__callout--${callout?.dir ?? 'up'}${last ? ' is-final' : ''}`}
         style={
           callout
             ? { left: callout.x, top: callout.y, visibility: 'visible' }

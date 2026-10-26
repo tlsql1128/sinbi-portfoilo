@@ -3,8 +3,11 @@ import type { ProjectFilter } from '../../data/projects'
 import { useI18n } from '../../i18n/LanguageProvider'
 import { formatMenuClock, useSeoulClock } from '../HeroKV/Clock'
 import type { ModalOrigin } from '../HeroKV/types'
+import type { WallpaperId } from '../HeroKV/wallpaper'
 import StatusCluster from './StatusCluster'
+import WallpaperPanel from './WallpaperPanel'
 import './MenuBar.css'
+import './WallpaperSettings.css'
 
 const MENU_IDS = ['portfolio', 'projects', 'profile', 'shortcuts'] as const
 
@@ -30,11 +33,14 @@ export interface MenuBarProps {
   onContact?: (origin: ModalOrigin) => void
   onResume?: (origin: ModalOrigin) => void
   onOpenProjects?: (category: ProjectFilter, origin: ModalOrigin) => void
-  onOpenFolder?: () => void
   onHome?: () => void
   onChangeLanguage?: () => void
   onReplayIntro?: () => void
   onOpenGuide?: () => void
+  wallpaperId?: WallpaperId
+  onWallpaperChange?: (id: WallpaperId) => void
+  motionPlay?: boolean
+  onMotionPlayChange?: (next: boolean) => void
 }
 
 function AppleLogo() {
@@ -65,11 +71,14 @@ export default function MenuBar({
   onContact,
   onResume,
   onOpenProjects,
-  onOpenFolder,
   onHome,
   onChangeLanguage,
   onReplayIntro,
   onOpenGuide,
+  wallpaperId = 'ribbon',
+  onWallpaperChange,
+  motionPlay = true,
+  onMotionPlayChange,
 }: MenuBarProps) {
   const { t } = useI18n()
   const now = useSeoulClock()
@@ -128,7 +137,6 @@ export default function MenuBar({
       label: t('menuProfile'),
       items: [
         { id: 'about', label: t('itemAbout'), disabled: true },
-        { id: 'tools', label: t('itemTools'), disabled: true },
         {
           id: 'resume',
           label: t('itemResume'),
@@ -142,13 +150,6 @@ export default function MenuBar({
       label: t('menuShortcuts'),
       items: [
         { id: 'home', label: t('itemHome'), disabled: !onHome, onSelect: onHome ? () => onHome() : undefined },
-        {
-          id: 'folder',
-          label: t('itemProjectFolder'),
-          disabled: !onOpenFolder,
-          onSelect: onOpenFolder ? () => onOpenFolder() : undefined,
-        },
-        { id: 'profile-folder', label: t('itemProfileFolder'), disabled: true },
         ...(onChangeLanguage
           ? [{ id: 'language', label: t('itemChangeLanguage'), onSelect: () => onChangeLanguage() }]
           : []),
@@ -364,6 +365,47 @@ export default function MenuBar({
               </div>
             )
           })}
+
+          <div className="menu-bar__slot">
+            <button
+              type="button"
+              className="menu-bar__trigger"
+              aria-haspopup="dialog"
+              aria-expanded={openId === 'control'}
+              aria-controls={`${baseId}-control`}
+              onClick={() => openFromClick('control')}
+              onKeyDown={(event) => {
+                if (event.key === 'ArrowDown') {
+                  event.preventDefault()
+                  focusOnOpenRef.current = true
+                  instantOpenRef.current = false
+                  setOpenId('control')
+                  return
+                }
+                if ((event.key === 'Enter' || event.key === ' ') && !event.repeat) {
+                  event.preventDefault()
+                  switchedByHoverRef.current = null
+                  openFromClick('control')
+                }
+              }}
+              onKeyUp={(event) => {
+                if (event.key === ' ') event.preventDefault()
+              }}
+            >
+              {t('settingsLabel')}
+            </button>
+            {openId === 'control' ? (
+              <WallpaperPanel
+                id={`${baseId}-control`}
+                panelRef={menuRef}
+                instant={instantOpenRef.current}
+                wallpaperId={wallpaperId}
+                onWallpaperChange={onWallpaperChange ?? (() => undefined)}
+                motionPlay={motionPlay}
+                onMotionPlayChange={onMotionPlayChange ?? (() => undefined)}
+              />
+            ) : null}
+          </div>
         </nav>
 
         <div className="menu-bar__compact">
@@ -383,24 +425,46 @@ export default function MenuBar({
           {renderPanel(
             'compact',
             t('menuCompact'),
-            groups.map((group) => (
-              <div key={group.id} className="menu-bar__group" role="group" aria-label={group.label}>
-                <p className="menu-bar__group-label">{group.label}</p>
-                {renderItems(group.items)}
+            <>
+              {groups.map((group) => (
+                <div key={group.id} className="menu-bar__group" role="group" aria-label={group.label}>
+                  <p className="menu-bar__group-label">{group.label}</p>
+                  {renderItems(group.items)}
+                </div>
+              ))}
+              <div className="menu-bar__group" role="group" aria-label={t('settingsLabel')}>
+                <p className="menu-bar__group-label">{t('settingsLabel')}</p>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="menu-bar__option"
+                  tabIndex={-1}
+                  onClick={() => {
+                    focusOnOpenRef.current = true
+                    instantOpenRef.current = false
+                    setOpenId('control')
+                  }}
+                >
+                  {t('wallpaperTitle')}
+                </button>
               </div>
-            )),
+            </>,
           )}
+          {openId === 'control' ? (
+            <WallpaperPanel
+              id={`${baseId}-control`}
+              panelRef={menuRef}
+              instant={instantOpenRef.current}
+              wallpaperId={wallpaperId}
+              onWallpaperChange={onWallpaperChange ?? (() => undefined)}
+              motionPlay={motionPlay}
+              onMotionPlayChange={onMotionPlayChange ?? (() => undefined)}
+            />
+          ) : null}
         </div>
       </div>
 
-      <StatusCluster
-        openId={openId}
-        baseId={baseId}
-        clockLabel={clock.label}
-        clockDateTime={clock.dateTime}
-        popoverRef={menuRef}
-        onToggle={openFromClick}
-      />
+      <StatusCluster clockLabel={clock.label} clockDateTime={clock.dateTime} />
     </header>
   )
 }

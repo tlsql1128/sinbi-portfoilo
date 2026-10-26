@@ -1,0 +1,217 @@
+.tablet-home {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  color: var(--touch-ink);
+  overflow: hidden;
+  padding:
+    max(10px, env(safe-area-inset-top))
+    28px
+    0;
+  box-sizing: border-box;
+}
+
+.tablet-home__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(90% 70% at 50% 0%, var(--widget-accent-soft), transparent 50%),
+    linear-gradient(160deg, #f8f3ef 0%, #efe6e0 55%, #e7d8d2 100%);
+}
+
+.tablet-home > *:not(.tablet-home__bg) {
+  position: relative;
+  z-index: 1;
+}
+
+.tablet-home__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 0 calc(110px + env(safe-area-inset-bottom));
+}
+
+.tablet-home__brand {
+  margin: 12px 0 14px;
+  text-align: center;
+  font-family: 'MaruBuri', 'Pretendard', sans-serif;
+  font-size: clamp(36px, 5vw, 48px);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.tablet-widgets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.tablet-widget {
+  min-height: 140px;
+  padding: 18px;
+  border-radius: 24px;
+  background: var(--touch-surface);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 10px 28px rgba(80, 55, 45, 0.07);
+  backdrop-filter: blur(14px);
+}
+
+.tablet-widget--player {
+  grid-column: 1 / -1;
+  min-height: 110px;
+}
+
+.tablet-widget__eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--widget-accent);
+}
+
+.tablet-widget__big {
+  margin: 12px 0 0;
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tablet-widget__title {
+  margin: 8px 0 0;
+  font-size: 22px;
+  font-weight: 650;
+}
+
+.tablet-widget__sub {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--touch-muted);
+}
+
+.tablet-widget ul {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--touch-muted);
+}
+
+.tablet-player {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.tablet-player button {
+  min-height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--project-accent-soft);
+  color: var(--project-accent-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tablet-apps {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 22px 12px;
+  justify-items: center;
+  padding: 8px 8px 20px;
+}
+
+.tablet-app {
+  width: 100%;
+  max-width: 88px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tablet-app img {
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+  border-radius: 16px;
+  box-shadow: 0 8px 20px rgba(70, 50, 45, 0.12);
+}
+
+.tablet-app span {
+  font-size: 12px;
+  text-align: center;
+}
+
+.tablet-dock {
+  position: absolute;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 5;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  padding: 14px 22px 12px;
+  border-radius: 32px;
+  background: rgba(255, 252, 249, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 14px 40px rgba(70, 50, 45, 0.12);
+}
+
+.tablet-dock button {
+  min-width: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tablet-dock img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  border-radius: 14px;
+}
+
+.tablet-dock span {
+  font-size: 11px;
+}
+
+.tablet-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background: rgba(40, 28, 26, 0.28);
+  animation: touch-fade 280ms ease;
+}
+
+@media (max-width: 900px) {
+  .tablet-apps {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .tablet-widgets {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tablet-widget--today {
+    grid-column: 1 / -1;
+  }
+}

@@ -1,0 +1,99 @@
+/**
+ * Project modal / detail accent colors follow KV wallpaper theme.
+ * classic=오브제, ribbon=플로우, motion=웨이브, flower=플라워
+ */
+
+.hero-kv {
+  --project-accent: #c65383;
+  /* Keep accent vivid; slight deepen only for tiny text contrast */
+  --project-accent-text: color-mix(in srgb, var(--project-accent) 92%, #1a1014);
+  --project-accent-soft: color-mix(in srgb, var(--project-accent) 12%, transparent);
+  --project-accent-softer: color-mix(in srgb, var(--project-accent) 8%, transparent);
+  --project-accent-border: color-mix(in srgb, var(--project-accent) 28%, transparent);
+  --project-accent-strong: color-mix(in srgb, var(--project-accent) 82%, #1f1418);
+  --dpp-accent: var(--project-accent);
+
+  /* Left-rail widgets (calendar / weather / today) — default = Flow */
+  --widget-accent: #a36aab;
+  --widget-accent-hover: #b785be;
+  --widget-accent-soft: #f0e5f2;
+}
+
+.hero-kv[data-wallpaper='classic'] {
+  /* Objet — deep terracotta rose */
+  --project-accent: #b85c50;
+  --project-accent-hover: #c87569;
+  --project-accent-text: #874a45;
+  --project-accent-soft: #f3e3df;
+  --project-accent-softer: color-mix(in srgb, #b85c50 10%, transparent);
+  --project-accent-border: color-mix(in srgb, #b85c50 30%, transparent);
+  --project-accent-strong: #c87569;
+  --dpp-accent: var(--project-accent);
+
+  --widget-accent: #b85c50;
+  --widget-accent-hover: #c87569;
+  --widget-accent-soft: #f3e3df;
+}
+
+.hero-kv[data-wallpaper='classic'] .projects-window__search input:focus,
+.hero-kv[data-wallpaper='classic'] .projects-window__search input:focus-visible {
+  border-color: color-mix(in srgb, #b85c50 45%, transparent);
+  box-shadow: 0 0 0 3px #f3e3df;
+}
+
+.hero-kv[data-wallpaper='classic'] .project-shot__cue:hover {
+  background: var(--project-accent-hover);
+}
+
+.hero-kv[data-wallpaper='ribbon'] {
+  --project-accent: #8651c7;
+  --widget-accent: #a36aab;
+  --widget-accent-hover: #b785be;
+  --widget-accent-soft: #f0e5f2;
+}
+
+.hero-kv[data-wallpaper='motion'] {
+  --project-accent: #b65f45;
+  --widget-accent: #c77765;
+  --widget-accent-hover: #d59180;
+  --widget-accent-soft: #f5e7e1;
+}
+
+.hero-kv[data-wallpaper='flower'] {
+  --project-accent: #416bc2;
+  --widget-accent: #7185c5;
+  --widget-accent-hover: #8d9fd5;
+  --widget-accent-soft: #e8ecf8;
+}
+
+/* Accent surfaces that change with theme */
+.projects-window__views button.is-active,
+.projects-window__categories button,
+.projects-window__categories button.is-active,
+.projects-window__categories button.is-active:hover,
+.projects-window__heading h2,
+.project-featured__eyebrow,
+.project-kicker,
+.project-view,
+.project-view__line,
+.project-shot__cue,
+.project-featured__action,
+.case-study em,
+.case-hero__index,
+.case-section__heading span,
+.case-section__heading h3,
+.case-overview__message em,
+.case-summary h3,
+.case-points-visual h4,
+.case-system h4,
+.case-devices h4,
+.dpp-eyebrow,
+.dpp-block__num,
+.dpp-side__label,
+.project-hero-mockup__cue,
+.project-hero-mockup__live {
+  transition:
+    color 0.3s ease,
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}

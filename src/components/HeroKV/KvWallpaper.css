@@ -1,0 +1,79 @@
+.kv-wallpaper {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #f4efe8;
+}
+
+.kv-wallpaper__layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.6s ease,
+    visibility 0s linear 0.6s;
+  pointer-events: none;
+}
+
+.kv-wallpaper__layer.is-active {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.6s ease,
+    visibility 0s linear 0s;
+}
+
+.kv-wallpaper__img,
+.kv-wallpaper__video {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  height: 100%;
+  transform: translate(-50%, -50%);
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+/*
+  Flower: same full-bleed cover as other videos — scale only enough to
+  fill the viewport (no letterbox). Not scaled beyond that cover size.
+*/
+.kv-wallpaper__video--flower {
+  width: auto;
+  height: auto;
+  min-width: 100%;
+  min-height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/*
+  Objet: fill width/height with the minimum scale that avoids letterbox
+  (no side gaps). Same as cover — crops only what overflows.
+*/
+.kv-wallpaper__video--objet {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Ribbon stage already fills its own frame; nest without double-centering issues. */
+.kv-wallpaper__layer .hero-kv__bg {
+  position: absolute;
+  inset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kv-wallpaper__layer,
+  .kv-wallpaper__layer.is-active {
+    transition: none;
+  }
+}

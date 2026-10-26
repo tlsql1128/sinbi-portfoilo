@@ -10,9 +10,8 @@
 }
 
 /*
-  Shared stage for kv-1 + four ribbon layers (1–4).
-  Aspect ratio comes from kv-paths.svg artboard (1920×970).
-  Ribbon sources are 1672×941 and stretch to fill that artboard.
+  Shared stage for kv-1 + four ribbon layers.
+  Artboard aspect 1920×970; ribbon sources stretch to fill.
 */
 .kv-new__stage {
   position: absolute;

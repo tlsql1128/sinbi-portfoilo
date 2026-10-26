@@ -1,7 +1,5 @@
 import type { MouseEvent } from 'react'
-import toolCall from '../../assets/images/tool-call.webp'
-import toolPdf from '../../assets/images/tool-pdf.webp'
-import type { DockActionId } from '../../data/dockActions'
+import { dockActions, type DockActionId } from '../../data/dockActions'
 import { tools } from '../../data/tools'
 import { useI18n } from '../../i18n/LanguageProvider'
 import type { ModalOrigin } from './types'
@@ -29,10 +27,13 @@ export default function ToolDock({
   onSelectAction,
 }: ToolDockProps) {
   const { t } = useI18n()
-  const actions = [
-    { id: 'contact' as const, label: t('dockContact'), icon: toolCall },
-    { id: 'resume' as const, label: t('dockResume'), icon: toolPdf },
+
+  const actions: Array<{ id: DockActionId; label: string; icon: string }> = [
+    { id: 'images', label: t('dockImages'), icon: dockActions.images.icon },
+    { id: 'contact', label: t('dockContact'), icon: dockActions.contact.icon },
+    { id: 'resume', label: t('dockResume'), icon: dockActions.resume.icon },
   ]
+
   return (
     <div className="tool-dock">
       <div className="dock-tools" role="list" aria-label="Tools">
@@ -40,7 +41,7 @@ export default function ToolDock({
           <button
             key={tool.id}
             type="button"
-            className={`tool-slot ${activeId === tool.id ? 'is-active' : ''}`}
+            className={`tool-slot${activeId === tool.id ? ' is-active' : ''}`}
             role="listitem"
             aria-label={`${tool.name} 정보 열기`}
             aria-pressed={activeId === tool.id}
@@ -58,7 +59,7 @@ export default function ToolDock({
           <div key={action.id} className="dock-action-wrap">
             <button
               type="button"
-              className={`dock-action ${activeActionId === action.id ? 'is-active' : ''}`}
+              className={`dock-action ${activeActionId === action.id ? ' is-active' : ''}`}
               aria-label={action.label}
               aria-pressed={activeActionId === action.id}
               onClick={(event) => onSelectAction(action.id, originFrom(event))}

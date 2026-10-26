@@ -8,6 +8,13 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  /* Stronger glass for left widgets only — Dock keeps hero-kv defaults. */
+  --kv-glass-fill: rgba(255, 250, 253, 0.48);
+  --kv-glass-blur: blur(20px) saturate(130%);
+  --kv-glass-border: rgba(255, 255, 255, 0.65);
+  --kv-glass-shadow:
+    0 8px 32px rgba(83, 54, 91, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .kv-calendar,
@@ -26,7 +33,7 @@
   width: 100%;
   box-sizing: border-box;
   border-radius: 20px;
-  color: #675452;
+  color: #5c4548;
   user-select: none;
 }
 
@@ -36,6 +43,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  background: rgba(255, 250, 253, 0.52);
 }
 
 .kv-weather__top {
@@ -54,7 +62,7 @@
   margin: 0;
   font-family: 'Pretendard', sans-serif;
   font-size: 12px;
-  color: rgba(103, 84, 82, 0.62);
+  color: rgba(92, 69, 72, 0.78);
 }
 
 .kv-weather__place {
@@ -64,7 +72,7 @@
   font-family: 'Pretendard', sans-serif;
   font-size: 11px;
   font-weight: 400;
-  color: rgba(103, 84, 82, 0.62);
+  color: rgba(92, 69, 72, 0.78);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -76,7 +84,7 @@
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.04em;
-  color: #675452;
+  color: #5a4044;
 }
 
 .kv-weather__side {
@@ -89,7 +97,7 @@
   font-family: 'Pretendard', sans-serif;
   font-size: 11px;
   font-weight: 400;
-  color: rgba(103, 84, 82, 0.62);
+  color: rgba(92, 69, 72, 0.78);
 }
 
 .kv-weather__status {
@@ -98,13 +106,13 @@
   justify-content: flex-end;
   gap: 4px;
   margin-top: 8px;
-  color: #8d6f68;
+  color: #7a5a58;
 }
 
 .kv-weather__icon {
   width: 15px;
   height: 15px;
-  color: #c4a090;
+  color: var(--widget-accent);
   display: block;
   flex-shrink: 0;
 }
@@ -121,7 +129,7 @@
   gap: 3px;
   font-family: 'Pretendard', sans-serif;
   font-size: 10px;
-  color: rgba(103, 84, 82, 0.72);
+  color: rgba(90, 64, 68, 0.82);
 }
 
 .kv-weather__hour .kv-weather__icon {
@@ -147,14 +155,22 @@
   font-size: 18px;
   font-weight: 400;
   letter-spacing: -0.02em;
-  color: #675452;
+  color: #5a4044;
 }
 
 .kv-memo__add {
   font-family: 'Pretendard', sans-serif;
   font-size: 18px;
   line-height: 1;
-  color: rgba(103, 84, 82, 0.45);
+  color: rgba(92, 69, 72, 0.55);
+  transition: color 180ms ease;
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kv-memo__add:hover {
+    color: var(--widget-accent);
+  }
 }
 
 .kv-memo__list {
@@ -172,11 +188,11 @@
   gap: 10px;
   font-family: 'Pretendard', sans-serif;
   font-size: 13px;
-  color: #6f5d59;
+  color: #5c4548;
 }
 
 .kv-memo__item .is-done {
-  color: rgba(111, 93, 89, 0.55);
+  color: rgba(92, 69, 72, 0.52);
 }
 
 .kv-memo__check {
@@ -191,11 +207,20 @@
   font-size: 10px;
   line-height: 1;
   color: #fff;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kv-memo__check:not(.is-done):hover {
+    border-color: var(--widget-accent);
+  }
 }
 
 .kv-memo__check.is-done {
-  background: #df929b;
-  border-color: #df929b;
+  background: var(--widget-accent);
+  border-color: var(--widget-accent);
 }
 
 @media (max-width: 1024px) {

@@ -1,5 +1,5 @@
-import { useEffect, useState, type RefObject } from 'react'
-import { Cable, Signal, SlidersHorizontal, WifiOff } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Cable, Signal, WifiOff } from 'lucide-react'
 import { useI18n } from '../../i18n/LanguageProvider'
 import type { TranslationKey } from '../../i18n/translations'
 import {
@@ -9,28 +9,14 @@ import {
 } from './useDeviceStatus'
 import './PortfolioTheme.css'
 
-type StatusPanel = 'control'
-
 interface StatusClusterProps {
-  openId: string | null
-  baseId: string
   clockLabel: string
   clockDateTime: string
-  popoverRef: RefObject<HTMLDivElement | null>
-  onToggle: (id: StatusPanel) => void
 }
-
-function applyPortfolioTheme(dark: boolean, bgEffect: boolean, brightness: number) {
-  const root = document.documentElement
-  root.dataset.theme = dark ? 'dark' : 'light'
-  root.dataset.bgEffect = bgEffect ? 'on' : 'off'
-  root.style.setProperty('--kv-brightness', String(brightness))
-}
-
-const BATTERY_FILL_MAX = 20.5
-const BATTERY_FILL_CAP = 0.85
 
 function BatteryIcon({ level }: { level: number | null }) {
+  const BATTERY_FILL_MAX = 20.5
+  const BATTERY_FILL_CAP = 0.85
   const ratio = level == null ? 0 : Math.min(BATTERY_FILL_CAP, Math.max(0, level))
   const fillWidth = ratio === 0 ? 0 : Math.max(1.5, BATTERY_FILL_MAX * ratio)
 
@@ -116,37 +102,7 @@ function NetworkIcon({ online, type }: { online: boolean; type: string | null })
   return <WifiSignal />
 }
 
-function Switch({
-  pressed,
-  label,
-  onClick,
-}: {
-  pressed: boolean
-  label: string
-  onClick: () => void
-}) {
-  return (
-    <button
-      type="button"
-      className={`menu-bar__switch${pressed ? ' is-on' : ''}`}
-      role="switch"
-      aria-checked={pressed}
-      aria-label={label}
-      onClick={onClick}
-    >
-      <span />
-    </button>
-  )
-}
-
-export default function StatusCluster({
-  openId,
-  baseId,
-  clockLabel,
-  clockDateTime,
-  popoverRef,
-  onToggle,
-}: StatusClusterProps) {
+export default function StatusCluster({ clockLabel, clockDateTime }: StatusClusterProps) {
   const { t } = useI18n()
   const network = useNetworkStatus()
   const battery = useBatteryStatus()
@@ -158,17 +114,6 @@ export default function StatusCluster({
     online: 'netOnline',
   }[networkKind(network)] as TranslationKey
   const netSummary = t(netKey)
-  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark')
-  const [bgEffect, setBgEffect] = useState(() => document.documentElement.dataset.bgEffect === 'on')
-  const [brightness, setBrightness] = useState(() => {
-    const value = Number(document.documentElement.style.getPropertyValue('--kv-brightness'))
-    return Number.isFinite(value) && value >= 0.5 && value <= 1 ? value : 1
-  })
-
-  useEffect(() => {
-    applyPortfolioTheme(dark, bgEffect, brightness)
-  }, [dark, bgEffect, brightness])
-
   const percent = battery.supported && battery.level != null ? Math.round(battery.level * 100) : null
 
   return (
@@ -187,63 +132,6 @@ export default function StatusCluster({
         >
           <BatteryIcon level={battery.level} />
         </span>
-      </div>
-
-      <div className="menu-bar__slot menu-bar__slot--end">
-        <button
-          type="button"
-          className="menu-bar__icon-btn"
-          aria-label={t('controlTitle')}
-          aria-haspopup="dialog"
-          aria-expanded={openId === 'control'}
-          aria-controls={`${baseId}-control`}
-          onClick={() => onToggle('control')}
-        >
-          <SlidersHorizontal strokeWidth={1.75} />
-        </button>
-        {openId === 'control' ? (
-          <div
-            ref={popoverRef}
-            id={`${baseId}-control`}
-            className="menu-bar__dropdown menu-bar__control"
-            role="dialog"
-            aria-label={t('controlTitle')}
-            tabIndex={-1}
-          >
-            <p className="menu-bar__popover-title">{t('controlTitle')}</p>
-            <div className="menu-bar__row">
-              <span>Wi-Fi</span>
-              <span className="menu-bar__row-value">{netSummary.replace(/\.$/, '')}</span>
-            </div>
-            <div className="menu-bar__row">
-              <span>{t('controlDark')}</span>
-              <Switch pressed={dark} label={t('controlDark')} onClick={() => setDark((value) => !value)} />
-            </div>
-            <div className="menu-bar__row">
-              <span>{t('controlBg')}</span>
-              <Switch
-                pressed={bgEffect}
-                label={t('controlBg')}
-                onClick={() => setBgEffect((value) => !value)}
-              />
-            </div>
-            <label className="menu-bar__slider">
-              <span>{t('controlBrightness')}</span>
-              <input
-                type="range"
-                min={50}
-                max={100}
-                step={1}
-                value={Math.round(brightness * 100)}
-                aria-valuemin={50}
-                aria-valuemax={100}
-                aria-valuenow={Math.round(brightness * 100)}
-                onChange={(event) => setBrightness(Number(event.target.value) / 100)}
-              />
-            </label>
-            <p className="menu-bar__note">{t('controlNote')}</p>
-          </div>
-        ) : null}
       </div>
 
       <time className="menu-bar__clock" dateTime={clockDateTime} aria-live="polite">

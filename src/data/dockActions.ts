@@ -1,6 +1,15 @@
-import toolCall from '../assets/images/tool-call.webp'
-import toolPdf from '../assets/images/tool-pdf.webp'
-import kakaoQr from '../assets/images/qr.webp'
+import toolCall from '../assets/images/tools/tool-call.webp'
+import toolIma from '../assets/images/tools/tool-ima.webp'
+import toolPdf from '../assets/images/tools/tool-pdf.webp'
+import kakaoQr from '../assets/images/tools/qr.webp'
+
+export interface ImagesAction {
+  id: 'images'
+  title: string
+  icon: string
+  description: string
+  tags: string[]
+}
 
 export interface ContactAction {
   id: 'contact'
@@ -21,9 +30,17 @@ export interface ResumeAction {
   resumeUrl: string
 }
 
-export type DockAction = ContactAction | ResumeAction
+export type DockAction = ImagesAction | ContactAction | ResumeAction
 
+/** Dock action order after divider: ima → call → pdf */
 export const dockActions = {
+  images: {
+    id: 'images',
+    title: 'Gallery',
+    icon: toolIma,
+    description: '',
+    tags: [],
+  },
   contact: {
     id: 'contact',
     title: 'Contact',
@@ -43,6 +60,10 @@ export const dockActions = {
     fileName: 'UIUX_Designer_Resume.pdf',
     resumeUrl: '',
   },
-} as const satisfies { contact: ContactAction; resume: ResumeAction }
+} as const satisfies {
+  images: ImagesAction
+  contact: ContactAction
+  resume: ResumeAction
+}
 
 export type DockActionId = keyof typeof dockActions

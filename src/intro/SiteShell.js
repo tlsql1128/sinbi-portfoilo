@@ -1,15 +1,32 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useCallback, useEffect, useState } from 'react';
-import introImage from '../assets/images/intro.png';
+import introImage from '../assets/images/intro/intro.png';
 import HeroKV from '../components/HeroKV/HeroKV';
 import { useI18n } from '../i18n/LanguageProvider';
 import LanguageScreen from './LanguageScreen';
 import WelcomeScreen from './WelcomeScreen';
 import './SiteShell.css';
+const INTRO_STORAGE_KEY = 'sinbi-intro-done-v1';
+function hasCompletedIntro() {
+    try {
+        return localStorage.getItem(INTRO_STORAGE_KEY) === '1';
+    }
+    catch {
+        return false;
+    }
+}
+function markIntroDone() {
+    try {
+        localStorage.setItem(INTRO_STORAGE_KEY, '1');
+    }
+    catch {
+        /* private mode */
+    }
+}
 export default function SiteShell() {
     const { setLanguage } = useI18n();
-    const [cover, setCover] = useState('welcome');
-    const [desktopOn, setDesktopOn] = useState(false);
+    const [cover, setCover] = useState(() => (hasCompletedIntro() ? null : 'welcome'));
+    const [desktopOn, setDesktopOn] = useState(() => hasCompletedIntro());
     const [leaving, setLeaving] = useState(false);
     const [backTarget, setBackTarget] = useState('welcome');
     const [welcomeKey, setWelcomeKey] = useState(0);
@@ -29,6 +46,7 @@ export default function SiteShell() {
         setCover('language');
     }, []);
     const finish = useCallback((language) => {
+        markIntroDone();
         setLanguage(language);
         setDesktopOn(true);
         setLeaving(true);

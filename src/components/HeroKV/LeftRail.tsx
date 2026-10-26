@@ -1,18 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import aboutme from '../../assets/images/aboutme.webp'
-import cheongyeonPin from '../../assets/images/cheongyeon.webp'
-import poppiPin from '../../assets/images/poppi.webp'
-import projectsFolder from '../../assets/images/projects.webp'
-import sentinelPin from '../../assets/images/sentinelarospace.webp'
-import washfactoryPin from '../../assets/images/washfactory.webp'
+import cheongyeonPin from '../../assets/images/pins/cheongyeon.webp'
+import poppiPin from '../../assets/images/pins/poppi.webp'
+import sentinelPin from '../../assets/images/pins/sentinelarospace.webp'
+import washfactoryPin from '../../assets/images/pins/washfactory.webp'
 import { projects } from '../../data/projects'
+import { folderIconsForWallpaper } from './folderTheme'
 import ProjectPlayer from './ProjectPlayer'
 import { KV_PREVIEW_MODE } from './kvPreviewMode'
+import type { WallpaperId } from './wallpaper'
 import './LeftRail.css'
-
-const openAbout = () => {
-  /* ABOUT ME */
-}
 
 const SHOWCASE_IDS = ['cheongyeon', 'sentinel', 'poppi', 'washfactory'] as const
 const SHOWCASE_INTERVAL = 4800
@@ -45,7 +41,9 @@ interface LeavingSheet {
 
 interface LeftRailProps {
   onOpenProjects: () => void
+  onOpenAbout: () => void
   onOpenProject: (id: string) => void
+  wallpaperId: WallpaperId
 }
 
 function ProjectSnapshot({ onOpenProject }: Pick<LeftRailProps, 'onOpenProject'>) {
@@ -152,23 +150,38 @@ function ProjectSnapshot({ onOpenProject }: Pick<LeftRailProps, 'onOpenProject'>
   )
 }
 
-export default function LeftRail({ onOpenProjects, onOpenProject }: LeftRailProps) {
+export default function LeftRail({
+  onOpenProjects,
+  onOpenAbout,
+  onOpenProject,
+  wallpaperId,
+}: LeftRailProps) {
+  const folders = folderIconsForWallpaper(wallpaperId)
+
   return (
     <aside className="kv-side" aria-label="선택된 작업">
       {KV_PREVIEW_MODE === 'player' ? (
-        <ProjectPlayer projects={showcase} onOpenProject={onOpenProject} />
+        <ProjectPlayer
+          projects={showcase}
+          onOpenProject={onOpenProject}
+          wallpaperId={wallpaperId}
+        />
       ) : (
         <ProjectSnapshot onOpenProject={onOpenProject} />
       )}
 
       <div className="kv-files">
         <button type="button" className="kv-file kv-file--projects" onClick={onOpenProjects}>
-          <img src={projectsFolder} alt="" draggable={false} />
-          <span>PROJECTS</span>
+          <span className="kv-file__icon">
+            <img src={folders.projects} alt="" draggable={false} />
+          </span>
+          <span className="kv-file__label">PROJECTS</span>
         </button>
-        <button type="button" className="kv-file kv-file--about" onClick={openAbout}>
-          <img src={aboutme} alt="" draggable={false} />
-          <span>ABOUT ME</span>
+        <button type="button" className="kv-file kv-file--about" onClick={onOpenAbout}>
+          <span className="kv-file__icon">
+            <img src={folders.about} alt="" draggable={false} />
+          </span>
+          <span className="kv-file__label">ABOUT ME</span>
         </button>
       </div>
     </aside>

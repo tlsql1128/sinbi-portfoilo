@@ -3,22 +3,22 @@ import { dockActions, type DockActionId } from '../../data/dockActions'
 import { projectIdFromPath, type ProjectFilter } from '../../data/projects'
 import { tools } from '../../data/tools'
 import MenuBar from '../MenuBar/MenuBar'
+import CoachMarks from './CoachMarks'
+import KvWallpaper from './KvWallpaper'
 import LeftRail from './LeftRail'
-import WidgetStack from './WidgetStack'
 import PortfolioType from './PortfolioType'
+import AboutWindow from './AboutWindow'
 import ProjectsWindow from './ProjectsWindow'
 import ToolDock from './ToolDock'
 import ToolModal from './ToolModal'
+import WidgetStack from './WidgetStack'
 import type { ModalOrigin } from './types'
-import KvBackground from './KvBackground'
-import KvBackgroundNew from './KvBackgroundNew'
-import KvTestToggle from './KvTestToggle'
-import CoachMarks from './CoachMarks'
-import { KV_EXPERIENCE_DEFAULT, KV_EXPERIENCE_STORAGE_KEY, type KvExperience } from './kvExperience'
 import { prefetchKvRibbonAssets } from './kvRibbonAssets'
+import { loadWallpaperPrefs, saveWallpaperPrefs, type WallpaperId, type WallpaperPrefs } from './wallpaper'
 import './HeroKV.css'
+import './KvNewReadability.css'
+import './ProjectTheme.css'
 
-// Warm ribbon assets even while original KV is showing, so new-mode appear starts immediately.
 prefetchKvRibbonAssets()
 
 type OpenModal =
@@ -57,7 +57,7 @@ interface HeroKVProps {
   onReplayIntro?: () => void
 }
 
-export default function HeroKV({ onChangeLanguage, onReplayIntro }: HeroKVProps) {
+function HeroKVDesktop({ onChangeLanguage, onReplayIntro }: HeroKVProps) {
   const [open, setOpen] = useState<OpenModal | null>(null)
   const [isClosing, setIsClosing] = useState(false)
   const pathname = usePathname()
@@ -70,26 +70,27 @@ export default function HeroKV({ onChangeLanguage, onReplayIntro }: HeroKVProps)
   const [projectListKey, setProjectListKey] = useState(0)
   const initialProjectId = projectIdFromPath(window.location.pathname)
   const [projectsClosing, setProjectsClosing] = useState(false)
+  const [aboutOpen, setAboutOpen] = useState(false)
+  const [aboutClosing, setAboutClosing] = useState(false)
   const [origin, setOrigin] = useState<ModalOrigin | null>(null)
   const [guideOpen, setGuideOpen] = useState(false)
-  const [kvExperience, setKvExperience] = useState<KvExperience>(() => {
-    if (!import.meta.env.DEV) return KV_EXPERIENCE_DEFAULT
-    try {
-      const saved = window.sessionStorage.getItem(KV_EXPERIENCE_STORAGE_KEY)
-      return saved === 'new' || saved === 'original' ? saved : KV_EXPERIENCE_DEFAULT
-    } catch {
-      return KV_EXPERIENCE_DEFAULT
-    }
-  })
+  const [wallpaper, setWallpaper] = useState<WallpaperPrefs>(() => loadWallpaperPrefs())
   const openRef = useRef<string | null>(null)
 
-  const changeKvExperience = useCallback((next: KvExperience) => {
-    setKvExperience(next)
-    try {
-      window.sessionStorage.setItem(KV_EXPERIENCE_STORAGE_KEY, next)
-    } catch {
-      /* ignore quota / private mode */
-    }
+  const changeWallpaper = useCallback((id: WallpaperId) => {
+    setWallpaper((current) => {
+      const next = { ...current, id }
+      saveWallpaperPrefs(next)
+      return next
+    })
+  }, [])
+
+  const changeMotionPlay = useCallback((motionPlay: boolean) => {
+    setWallpaper((current) => {
+      const next = { ...current, motionPlay }
+      saveWallpaperPrefs(next)
+      return next
+    })
   }, [])
 
   const selectedTool =
@@ -120,6 +121,7 @@ export default function HeroKV({ onChangeLanguage, onReplayIntro }: HeroKVProps)
   const stepTool = useCallback((direction: -1 | 1) => {
     const sequence: OpenModal[] = [
       ...tools.map((tool) => ({ kind: 'tool' as const, id: tool.id })),
+      { kind: 'action', id: 'images' },
       { kind: 'action', id: 'contact' },
       { kind: 'action', id: 'resume' },
     ]
@@ -141,26 +143,35 @@ export default function HeroKV({ onChangeLanguage, onReplayIntro }: HeroKVProps)
   }, [])
 
   const openProjectFolder = useCallback(() => {
+    if (aboutOpen) setAboutClosing(true)
     setProjectsClosing(false)
     setLaunchCategory(null)
     setProjectsOpen(true)
-  }, [])
+  }, [aboutOpen])
+
+  const openAboutFolder = useCallback(() => {
+    if (projectsOpen) setProjectsClosing(true)
+    setAboutClosing(false)
+    setAboutOpen(true)
+  }, [projectsOpen])
 
   const openProjectCategory = useCallback((category: ProjectFilter) => {
+    if (aboutOpen) setAboutClosing(true)
     setProjectsClosing(false)
     setLaunchProjectId(null)
     setLaunchCategory(category)
     setProjectListKey((key) => key + 1)
     setProjectsOpen(true)
-  }, [])
+  }, [aboutOpen])
 
   const goHome = useCallback(() => {
     if (openRef.current) setIsClosing(true)
     if (projectsOpen) setProjectsClosing(true)
+    if (aboutOpen) setAboutClosing(true)
     if (window.location.pathname !== '/') {
       window.history.pushState({}, '', '/')
     }
-  }, [projectsOpen])
+  }, [projectsOpen, aboutOpen])
 
   const completeClose = useCallback(() => {
     openRef.current = null
@@ -170,9 +181,13 @@ export default function HeroKV({ onChangeLanguage, onReplayIntro }: HeroKVProps)
   }, [])
 
   return (
-    <section className="hero-kv" aria-label="Key Visual">
-      {kvExperience === 'new' ? <KvBackgroundNew /> : <KvBackground />}
-      <KvTestToggle value={kvExperience} onChange={changeKvExperience} />
+    <section
+      className="hero-kv"
+      data-kv-experience="new"
+      data-wallpaper={wallpaper.id}
+      aria-label="Key Visual"
+    >
+      <KvWallpaper id={wallpaper.id} motionPlay={wallpaper.motionPlay} />
 
       {isProjectDetail ? null : (
         <MenuBar
@@ -180,19 +195,25 @@ export default function HeroKV({ onChangeLanguage, onReplayIntro }: HeroKVProps)
           onContact={(origin) => selectAction('contact', origin)}
           onResume={(origin) => selectAction('resume', origin)}
           onOpenProjects={(category) => openProjectCategory(category)}
-          onOpenFolder={openProjectFolder}
           onHome={goHome}
           onChangeLanguage={onChangeLanguage}
           onReplayIntro={onReplayIntro}
           onOpenGuide={() => setGuideOpen(true)}
+          wallpaperId={wallpaper.id}
+          onWallpaperChange={changeWallpaper}
+          motionPlay={wallpaper.motionPlay}
+          onMotionPlayChange={changeMotionPlay}
         />
       )}
 
       {isProjectDetail ? null : (
         <div className="hero-kv__ui">
           <LeftRail
+            wallpaperId={wallpaper.id}
             onOpenProjects={openProjectFolder}
+            onOpenAbout={openAboutFolder}
             onOpenProject={(id) => {
+              if (aboutOpen) setAboutClosing(true)
               setProjectsClosing(false)
               setLaunchCategory(null)
               setLaunchProjectId(id)
@@ -226,6 +247,7 @@ export default function HeroKV({ onChangeLanguage, onReplayIntro }: HeroKVProps)
         <ProjectsWindow
           key={projectListKey}
           isClosing={projectsClosing}
+          wallpaperId={wallpaper.id}
           initialProjectId={launchProjectId ?? initialProjectId}
           initialCategory={launchCategory}
           requestedProjectId={launchProjectId}
@@ -234,6 +256,18 @@ export default function HeroKV({ onChangeLanguage, onReplayIntro }: HeroKVProps)
           onCloseComplete={() => {
             setProjectsOpen(false)
             setProjectsClosing(false)
+          }}
+        />
+      ) : null}
+
+      {aboutOpen ? (
+        <AboutWindow
+          isClosing={aboutClosing}
+          wallpaperId={wallpaper.id}
+          onClose={() => setAboutClosing(true)}
+          onCloseComplete={() => {
+            setAboutOpen(false)
+            setAboutClosing(false)
           }}
         />
       ) : null}
@@ -249,4 +283,8 @@ export default function HeroKV({ onChangeLanguage, onReplayIntro }: HeroKVProps)
       {guideOpen ? <CoachMarks onClose={() => setGuideOpen(false)} /> : null}
     </section>
   )
+}
+
+export default function HeroKV(props: HeroKVProps) {
+  return <HeroKVDesktop {...props} />
 }

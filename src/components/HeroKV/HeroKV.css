@@ -114,21 +114,22 @@
   }
 
   .kv-files {
+    --folder-icon-size: calc(148px * 1.15);
     order: 3;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 160px));
+    grid-template-columns: repeat(2, minmax(0, 188px));
     justify-content: center;
     justify-items: center;
-    gap: 20px 36px;
-    margin-top: 44px;
+    gap: 20px 28px;
+    margin-top: 19px;
+    width: 100%;
   }
 
   .kv-file,
   .kv-file--projects,
   .kv-file--about {
-    --file-shift: 0;
     width: 100%;
-    max-width: 160px;
+    max-width: 188px;
     transform: none;
   }
 
@@ -229,9 +230,10 @@
   }
 
   .kv-files {
+    --folder-icon-size: calc(132px * 1.15);
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px 18px;
-    margin-top: 42px;
+    margin-top: 17px;
   }
 
   .kv-file,
@@ -240,14 +242,6 @@
     width: 100%;
     max-width: none;
     padding: 8px 6px 4px;
-  }
-
-  .kv-file img {
-    width: min(150px, 100%);
-    height: auto;
-    margin-right: auto;
-    margin-left: auto;
-    object-fit: contain;
   }
 
   .kv-widget-stack {

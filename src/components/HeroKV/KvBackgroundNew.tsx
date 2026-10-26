@@ -1,7 +1,7 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
-import kv1 from '../../assets/images/kv-1.png'
-import kv2 from '../../assets/images/kv-2.png'
+import kv1 from '../../assets/images/wallpaper/kv-1.png'
+import kv2 from '../../assets/images/wallpaper/kv-2.png'
 import {
   ART_H,
   ART_W,
@@ -184,7 +184,18 @@ function paintDiagonalWash(
   dest.restore()
 }
 
-export default function KvBackgroundNew() {
+interface KvBackgroundNewProps {
+  /** When false, pause appear/idle GSAP and pointer redraws (other wallpapers active). */
+  active?: boolean
+}
+
+type RibbonControls = {
+  pause: () => void
+  resume: () => void
+  ensureStarted: () => void
+}
+
+export default function KvBackgroundNew({ active = true }: KvBackgroundNewProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const layersRef = useRef<LayerBitmaps[] | null>(null)
   const amountsRef = useRef([0, 0, 0, 0])
@@ -193,6 +204,9 @@ export default function KvBackgroundNew() {
   const lightScratchRef = useRef<HTMLCanvasElement | null>(null)
   const contactSilhouettesRef = useRef<(HTMLCanvasElement | null)[]>([null, null, null, null])
   const diffuseSilhouettesRef = useRef<(HTMLCanvasElement | null)[]>([null, null, null, null])
+  const controlsRef = useRef<RibbonControls | null>(null)
+  const activeRef = useRef(active)
+  activeRef.current = active
   const [reduced, setReduced] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
@@ -213,6 +227,8 @@ export default function KvBackgroundNew() {
 
     let cancelled = false
     let idleActive = false
+    let pointerListening = false
+    let startPromise: Promise<void> | null = null
     const startedAt = performance.now()
     canvas.width = ART_W
     canvas.height = ART_H
@@ -235,7 +251,7 @@ export default function KvBackgroundNew() {
     lightScratchRef.current = lightScratch
 
     const drawAppear = () => {
-      if (cancelled || !layersRef.current) return
+      if (cancelled || !layersRef.current || !activeRef.current) return
       ctx.clearRect(0, 0, ART_W, ART_H)
       for (const index of LAYER_ORDER) {
         paintLayerPartial(ctx, scratchCtx, frame, layersRef.current[index], amountsRef.current[index])
@@ -272,7 +288,7 @@ export default function KvBackgroundNew() {
     }
 
     const drawIdle = () => {
-      if (cancelled || !layersRef.current || !lightScratchRef.current) return
+      if (cancelled || !layersRef.current || !lightScratchRef.current || !activeRef.current) return
       const layers = layersRef.current
 
       ctx.clearRect(0, 0, ART_W, ART_H)
@@ -309,7 +325,7 @@ export default function KvBackgroundNew() {
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)')
 
     const onPointerMove = (event: PointerEvent) => {
-      if (!idleActive || cancelled || reduced || !finePointer.matches) return
+      if (!idleActive || cancelled || reduced || !finePointer.matches || !activeRef.current) return
       const nx = (event.clientX / window.innerWidth) * 2 - 1
       const ny = (event.clientY / window.innerHeight) * 2 - 1
       // Opposite to pointer — light from cursor side casts shadow the other way.
@@ -326,7 +342,7 @@ export default function KvBackgroundNew() {
     }
 
     const onPointerLeave = () => {
-      if (!idleActive || cancelled) return
+      if (!idleActive || cancelled || !activeRef.current) return
       gsap.to(pointer, {
         x: 0,
         y: 0,
@@ -335,6 +351,20 @@ export default function KvBackgroundNew() {
         overwrite: 'auto',
         onUpdate: drawIdle,
       })
+    }
+
+    const bindPointer = () => {
+      if (pointerListening || reduced || !finePointer.matches) return
+      window.addEventListener('pointermove', onPointerMove, { passive: true })
+      document.documentElement.addEventListener('pointerleave', onPointerLeave)
+      pointerListening = true
+    }
+
+    const unbindPointer = () => {
+      if (!pointerListening) return
+      window.removeEventListener('pointermove', onPointerMove)
+      document.documentElement.removeEventListener('pointerleave', onPointerLeave)
+      pointerListening = false
     }
 
     const startIdle = () => {
@@ -357,7 +387,11 @@ export default function KvBackgroundNew() {
       if (!reduced) {
         ;([0, 1, 2, 3] as const).forEach((index) => {
           const light = lights[index]
-          const cycle = gsap.timeline({ repeat: -1, onUpdate: drawIdle })
+          const cycle = gsap.timeline({
+            repeat: -1,
+            paused: !activeRef.current,
+            onUpdate: drawIdle,
+          })
           const at = LIGHT_STAGGER[index]
 
           cycle.set(light, { t: 0, opacity: 0 }, 0)
@@ -373,16 +407,38 @@ export default function KvBackgroundNew() {
           anims.push(cycle)
         })
 
-        if (finePointer.matches) {
-          window.addEventListener('pointermove', onPointerMove, { passive: true })
-          document.documentElement.addEventListener('pointerleave', onPointerLeave)
-        }
+        if (activeRef.current) bindPointer()
       }
 
       idleAnimsRef.current = anims
 
       if (import.meta.env.DEV) {
         console.info('[kv-new] appear complete — diagonal wash + mouse shadows')
+      }
+    }
+
+    const pause = () => {
+      appearTlRef.current?.pause()
+      idleAnimsRef.current.forEach((anim) => anim.pause())
+      gsap.killTweensOf(pointer)
+      unbindPointer()
+    }
+
+    const resume = () => {
+      if (!activeRef.current || cancelled) return
+      const appear = appearTlRef.current
+      if (appear && appear.progress() < 1) {
+        appear.resume()
+        return
+      }
+      if (idleAnimsRef.current.length > 0) {
+        idleAnimsRef.current.forEach((anim) => anim.resume())
+        if (idleActive) bindPointer()
+        drawIdle()
+        return
+      }
+      if (layersRef.current && !reduced && appear?.progress() === 1) {
+        startIdle()
       }
     }
 
@@ -408,7 +464,7 @@ export default function KvBackgroundNew() {
           bakeSilhouettes(layers)
           amountsRef.current = [1, 1, 1, 1]
           idleActive = true
-          drawIdle()
+          if (activeRef.current) drawIdle()
           return
         }
 
@@ -418,6 +474,7 @@ export default function KvBackgroundNew() {
         const proxy = { a0: 0, a1: 0, a2: 0, a3: 0 }
         const timeline = gsap.timeline({
           defaults: { ease: 'sine.inOut' },
+          paused: !activeRef.current,
           onUpdate: () => {
             amountsRef.current = [proxy.a0, proxy.a1, proxy.a2, proxy.a3]
             drawAppear()
@@ -431,23 +488,31 @@ export default function KvBackgroundNew() {
           const key = `a${index}` as 'a0' | 'a1' | 'a2' | 'a3'
           timeline.to(proxy, { [key]: 1, duration }, at)
         })
+
+        if (activeRef.current) timeline.play()
       } catch (error) {
         if (import.meta.env.DEV) console.warn('[kv-new] failed to start', error)
       }
     }
 
-    void start()
+    const ensureStarted = () => {
+      if (cancelled || startPromise) return
+      startPromise = start()
+    }
+
+    controlsRef.current = { pause, resume, ensureStarted }
+    if (activeRef.current) ensureStarted()
 
     return () => {
       cancelled = true
       idleActive = false
+      controlsRef.current = null
       appearTlRef.current?.kill()
       appearTlRef.current = null
       idleAnimsRef.current.forEach((anim) => anim.kill())
       idleAnimsRef.current = []
       gsap.killTweensOf(pointer)
-      window.removeEventListener('pointermove', onPointerMove)
-      document.documentElement.removeEventListener('pointerleave', onPointerLeave)
+      unbindPointer()
       layersRef.current?.forEach((layer) => layer.bitmap.close())
       layersRef.current = null
       lightScratchRef.current = null
@@ -455,6 +520,17 @@ export default function KvBackgroundNew() {
       diffuseSilhouettesRef.current = [null, null, null, null]
     }
   }, [reduced])
+
+  useEffect(() => {
+    const controls = controlsRef.current
+    if (!controls) return
+    if (active) {
+      controls.ensureStarted()
+      controls.resume()
+    } else {
+      controls.pause()
+    }
+  }, [active, reduced])
 
   return (
     <div className="hero-kv__bg kv-new" data-kv-background="new" aria-hidden="true">

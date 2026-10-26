@@ -1,11 +1,11 @@
-import ribbon1 from '../../assets/images/kv-ribbon-1.webp'
-import ribbon2 from '../../assets/images/kv-ribbon-2.webp'
-import ribbon3 from '../../assets/images/kv-ribbon-3.webp'
-import ribbon4 from '../../assets/images/kv-ribbon-4.webp'
-import progress1 from '../../assets/images/kv-progress-1.webp'
-import progress2 from '../../assets/images/kv-progress-2.webp'
-import progress3 from '../../assets/images/kv-progress-3.webp'
-import progress4 from '../../assets/images/kv-progress-4.webp'
+import ribbon1 from '../../assets/images/ribbon/kv-ribbon-1.webp'
+import ribbon2 from '../../assets/images/ribbon/kv-ribbon-2.webp'
+import ribbon3 from '../../assets/images/ribbon/kv-ribbon-3.webp'
+import ribbon4 from '../../assets/images/ribbon/kv-ribbon-4.webp'
+import progress1 from '../../assets/images/ribbon/kv-progress-1.webp'
+import progress2 from '../../assets/images/ribbon/kv-progress-2.webp'
+import progress3 from '../../assets/images/ribbon/kv-progress-3.webp'
+import progress4 from '../../assets/images/ribbon/kv-progress-4.webp'
 
 export const ART_W = 1920
 export const ART_H = 970

@@ -1,0 +1,199 @@
+/**
+ * New-KV-only typography tweaks. Original KV keeps base styles.
+ * Scoped via [data-kv-experience='new'] on .hero-kv.
+ */
+
+/* —— PORTFOLIO group: tighten meta/tagline toward title; title size/pos untouched —— */
+.hero-kv[data-kv-experience='new'] .kv-brand__title,
+.hero-kv[data-kv-experience='new'] .kv-brand__meta,
+.hero-kv[data-kv-experience='new'] .kv-brand__tagline,
+.hero-kv[data-kv-experience='new'] .kv-brand__rule {
+  transition:
+    color 0.4s ease,
+    background-color 0.4s ease,
+    text-shadow 0.4s ease;
+}
+
+.hero-kv[data-kv-experience='new'] .kv-brand__meta {
+  margin-bottom: 4px; /* was 16px → ~12px closer to title */
+  font-weight: 500;
+  letter-spacing: 0.25em; /* ~10% tighter than 0.28em */
+}
+
+.hero-kv[data-kv-experience='new'] .kv-brand__rule {
+  /* Pull tagline up without moving the main title */
+  height: 16px;
+  margin: 6px 0 8px; /* was 16px 0 14px → ~16px closer overall */
+}
+
+.hero-kv[data-kv-experience='new'] .kv-brand__tagline {
+  font-weight: 500;
+  letter-spacing: 0.2em; /* ~9% tighter than 0.22em */
+}
+
+/* Wallpaper title colors — classic=오브제, ribbon=플로우, motion=웨이브, flower=플라워 */
+.hero-kv[data-wallpaper='classic'] .kv-brand__title {
+  color: #65474b;
+  text-shadow: none;
+}
+
+.hero-kv[data-wallpaper='classic'] .kv-brand__meta {
+  color: rgba(101, 71, 75, 0.72);
+}
+
+.hero-kv[data-wallpaper='classic'] .kv-brand__tagline {
+  color: rgba(101, 71, 75, 0.64);
+}
+
+.hero-kv[data-wallpaper='classic'] .kv-brand__rule {
+  background: rgba(101, 71, 75, 0.4);
+}
+
+.hero-kv[data-wallpaper='ribbon'] .kv-brand__title {
+  color: #fff8f3;
+  text-shadow: 0 2px 12px rgba(65, 43, 75, 0.25);
+}
+
+.hero-kv[data-wallpaper='ribbon'] .kv-brand__meta {
+  color: rgba(255, 248, 243, 0.78);
+  text-shadow: 0 1px 6px rgba(65, 43, 75, 0.2);
+}
+
+.hero-kv[data-wallpaper='ribbon'] .kv-brand__tagline {
+  color: rgba(255, 248, 243, 0.7);
+  text-shadow: 0 1px 6px rgba(65, 43, 75, 0.2);
+}
+
+.hero-kv[data-wallpaper='ribbon'] .kv-brand__rule {
+  background: rgba(255, 248, 243, 0.45);
+}
+
+.hero-kv[data-wallpaper='motion'] .kv-brand__title {
+  color: #594650;
+  text-shadow: none;
+}
+
+.hero-kv[data-wallpaper='motion'] .kv-brand__meta {
+  color: rgba(89, 70, 80, 0.72);
+}
+
+.hero-kv[data-wallpaper='motion'] .kv-brand__tagline {
+  color: rgba(89, 70, 80, 0.64);
+}
+
+.hero-kv[data-wallpaper='motion'] .kv-brand__rule {
+  background: rgba(89, 70, 80, 0.4);
+}
+
+.hero-kv[data-wallpaper='flower'] .kv-brand__title {
+  color: #fff8f3;
+  text-shadow: 0 1px 14px rgba(72, 48, 56, 0.22);
+}
+
+.hero-kv[data-wallpaper='flower'] .kv-brand__meta {
+  color: rgba(255, 248, 243, 0.78);
+  text-shadow: 0 1px 10px rgba(72, 48, 56, 0.18);
+}
+
+.hero-kv[data-wallpaper='flower'] .kv-brand__tagline {
+  color: rgba(255, 248, 243, 0.7);
+  text-shadow: 0 1px 10px rgba(72, 48, 56, 0.16);
+}
+
+.hero-kv[data-wallpaper='flower'] .kv-brand__rule {
+  background: rgba(255, 248, 243, 0.45);
+}
+
+@media (max-width: 640px) {
+  .hero-kv[data-kv-experience='new'] .kv-brand__meta {
+    margin-bottom: 4px;
+    letter-spacing: 0.16em;
+  }
+
+  .hero-kv[data-kv-experience='new'] .kv-brand__rule {
+    height: 14px;
+    margin: 4px 0 6px;
+  }
+
+  .hero-kv[data-kv-experience='new'] .kv-brand__tagline {
+    letter-spacing: 0.12em;
+  }
+}
+
+/* —— Calendar —— */
+.hero-kv[data-kv-experience='new'] .kv-calendar__title {
+  font-weight: 600;
+  color: #60464f;
+}
+
+.hero-kv[data-kv-experience='new'] .kv-calendar__weekday {
+  font-weight: 500;
+  color: #806570;
+}
+
+.hero-kv[data-kv-experience='new'] .kv-calendar__day {
+  font-weight: 500;
+  color: #654d58;
+}
+
+.hero-kv[data-kv-experience='new'] .kv-calendar__day.is-outside {
+  font-weight: 500;
+  color: #a58a95;
+}
+
+.hero-kv[data-kv-experience='new'] .kv-calendar__day.is-today {
+  color: #fff;
+  font-weight: 600;
+}
+
+/* —— Weather —— */
+.hero-kv[data-kv-experience='new'] .kv-weather__temp {
+  font-weight: 500;
+  color: #60464f;
+}
+
+.hero-kv[data-kv-experience='new'] .kv-weather__place,
+.hero-kv[data-kv-experience='new'] .kv-weather__range,
+.hero-kv[data-kv-experience='new'] .kv-weather__status,
+.hero-kv[data-kv-experience='new'] .kv-weather__message {
+  font-weight: 500;
+  color: #755b66;
+}
+
+.hero-kv[data-kv-experience='new'] .kv-weather__hour {
+  font-size: 11px; /* base 10px +1 */
+  font-weight: 500;
+  color: #755b66;
+}
+
+/* —— Project player (copy only; card / art / controls unchanged) —— */
+.hero-kv[data-kv-experience='new'] .kv-player__title {
+  font-size: 17px; /* base 16px +1 */
+  font-weight: 600;
+}
+
+.hero-kv[data-kv-experience='new'] .kv-player__kind {
+  font-weight: 500;
+}
+
+.hero-kv[data-kv-experience='new'] .kv-player__count,
+.hero-kv[data-kv-experience='new'] .kv-player__times {
+  font-weight: 500;
+  color: rgba(92, 69, 72, 0.84);
+}
+
+/* —— Today (memo) —— */
+.hero-kv[data-kv-experience='new'] .kv-memo__title {
+  font-weight: 600;
+  color: #60464f;
+}
+
+.hero-kv[data-kv-experience='new'] .kv-memo__item {
+  font-weight: 500;
+  color: #654d58;
+}
+
+.hero-kv[data-kv-experience='new'] .kv-memo__item .is-done {
+  font-weight: 500;
+  color: #927782;
+}

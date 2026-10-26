@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { ToolItem } from '../../data/tools'
 import type { DockAction } from '../../data/dockActions'
+import GalleryPanel from './GalleryPanel'
 import type { ModalOrigin } from './types'
 import './ToolModal.css'
 
@@ -189,6 +190,7 @@ export default function ToolModal({
   const [from, setFrom] = useState({ x: 0, y: 0 })
   const [ready, setReady] = useState(false)
   const [visible, setVisible] = useState(false)
+  const isGallery = action?.id === 'images'
   const contentKey = tool?.id ?? action?.id ?? 'modal'
 
   useLayoutEffect(() => {
@@ -247,12 +249,14 @@ export default function ToolModal({
   let body: ReactNode = null
   if (tool) body = <ToolBody tool={tool} />
   else if (action?.id === 'contact') body = <ContactBody action={action} />
+  else if (action?.id === 'images') body = <GalleryPanel onCloseModal={onClose} />
   else if (action?.id === 'resume') body = <ResumeBody action={action} />
 
   return (
     <div
       className={[
         'tool-modal',
+        isGallery ? 'tool-modal--gallery' : '',
         visible && !isClosing ? 'is-open' : '',
         isClosing ? 'is-closing' : '',
       ]
@@ -263,7 +267,7 @@ export default function ToolModal({
 
       <div
         ref={windowRef}
-        className="tool-modal__window"
+        className={`tool-modal__window${isGallery ? ' tool-modal__window--gallery' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="tool-modal-title"
@@ -304,7 +308,7 @@ export default function ToolModal({
           )}
         </div>
 
-        <div key={contentKey} className="tool-modal__content">
+        <div key={contentKey} className={`tool-modal__content${isGallery ? ' tool-modal__content--gallery' : ''}`}>
           {body}
         </div>
       </div>

@@ -74,17 +74,20 @@
 }
 
 .kv-files {
-  width: 97%;
-  margin-top: 20px;
+  /* Fixed icon slot: same for every theme / both folders (+15%) */
+  --folder-icon-size: calc(clamp(118px, 13.5vw, 140px) * 1.15);
+  width: 108%;
+  /* Default placement: 25px higher than previous baseline (was 16px) */
+  margin-top: -9px;
   align-self: center;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: end;
 }
 
 .kv-file {
-  flex: 0 0 auto;
-  width: calc((100% - 36px) * 0.48);
+  width: 100%;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -94,53 +97,56 @@
   border: 0;
   background: transparent;
   cursor: pointer;
-  color: #805457;
+  color: #5c3f42;
   font-family: 'Pretendard', sans-serif;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.08em;
   line-height: 1.2;
-  transform: translateX(var(--file-shift, 0));
   transition:
     transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
     color 280ms ease;
 }
 
-.kv-file--projects {
-  --file-shift: -0.6%;
+.kv-file__icon {
+  width: var(--folder-icon-size);
+  height: var(--folder-icon-size);
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
 }
 
-.kv-file--about {
-  --file-shift: 1.4%;
-}
-
-.kv-file span {
-  width: 100%;
-  text-align: center;
-  white-space: nowrap;
-}
-
-.kv-file img {
-  width: 100%;
-  height: auto;
+.kv-file__icon img {
+  width: var(--folder-icon-size);
+  height: var(--folder-icon-size);
+  max-width: 100%;
   object-fit: contain;
+  object-position: center bottom;
   display: block;
   pointer-events: none;
   filter: drop-shadow(0 8px 10px rgba(90, 65, 58, 0.12));
   transition: filter 280ms ease;
 }
 
+.kv-file__label {
+  width: 100%;
+  flex: 0 0 auto;
+  text-align: center;
+  white-space: nowrap;
+}
+
 .kv-file:hover {
-  transform: translateX(var(--file-shift, 0)) translateY(-7px) scale(1.04);
+  transform: translateY(-7px) scale(1.04);
   color: #6a4447;
 }
 
-.kv-file:hover img {
+.kv-file:hover .kv-file__icon img {
   filter: drop-shadow(0 10px 14px rgba(100, 70, 65, 0.12));
 }
 
 .kv-file:active {
-  transform: translateX(var(--file-shift, 0)) translateY(-3px) scale(0.98);
+  transform: translateY(-3px) scale(0.98);
 }
 
 @media (max-width: 1280px) {
@@ -167,6 +173,45 @@
 @media (max-width: 640px) {
   .kv-side {
     top: 28%;
+  }
+}
+
+/*
+  Objet / Flower: mini player + folders as one vertical group.
+*/
+.hero-kv[data-wallpaper='classic'] .kv-side,
+.hero-kv[data-wallpaper='flower'] .kv-side {
+  top: calc(14% + 45px);
+  gap: 40px;
+}
+
+.hero-kv[data-wallpaper='classic'] .kv-files,
+.hero-kv[data-wallpaper='flower'] .kv-files {
+  /* Default: 40px above previous baseline; player position unchanged */
+  margin-top: -40px;
+}
+
+/*
+  Flow / Wave: raise folder group 30px (default placement only).
+  Player stays put — only .kv-files margin changes. No drag/localStorage
+  folder placement exists in JS; hover transform on .kv-file is untouched.
+*/
+.hero-kv[data-wallpaper='ribbon'] .kv-files,
+.hero-kv[data-wallpaper='motion'] .kv-files {
+  margin-top: -39px; /* base -9px, then -30px */
+}
+
+@media (max-width: 1024px) {
+  .hero-kv[data-wallpaper='classic'] .kv-side,
+  .hero-kv[data-wallpaper='flower'] .kv-side {
+    top: calc(12% + 45px);
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-kv[data-wallpaper='classic'] .kv-side,
+  .hero-kv[data-wallpaper='flower'] .kv-side {
+    top: calc(28% + 45px);
   }
 }
 

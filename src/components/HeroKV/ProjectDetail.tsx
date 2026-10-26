@@ -490,11 +490,10 @@ function DetailPageProject({ project, previous, next, onBack, onOpen }: ProjectD
   const colors = project.colors ?? []
   const zoom = (project.zoom ?? []).filter((item) => item.title || item.desc)
   const tools = project.tools ?? []
-  const accent = project.accent || '#805457'
   const [previewOpen, setPreviewOpen] = useState(false)
 
   return (
-    <article className="case-study dpp" style={{ '--dpp-accent': accent } as CSSProperties}>
+    <article className="case-study dpp">
       <BackNav onBack={onBack} />
       <div className="dpp-layout">
         <div className="dpp-main">

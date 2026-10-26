@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import introImage from '../assets/images/intro.png'
-import HeroKV from '../components/HeroKV/HeroKV'
+import introImage from '../assets/images/intro/intro.png'
+import ResponsiveShell from '../responsive/ResponsiveShell'
 import type { Language } from '../i18n/translations'
 import { useI18n } from '../i18n/LanguageProvider'
 import LanguageScreen from './LanguageScreen'
@@ -9,10 +9,28 @@ import './SiteShell.css'
 
 type Cover = 'welcome' | 'language'
 
+const INTRO_STORAGE_KEY = 'sinbi-intro-done-v1'
+
+function hasCompletedIntro() {
+  try {
+    return localStorage.getItem(INTRO_STORAGE_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+function markIntroDone() {
+  try {
+    localStorage.setItem(INTRO_STORAGE_KEY, '1')
+  } catch {
+    /* private mode */
+  }
+}
+
 export default function SiteShell() {
   const { setLanguage } = useI18n()
-  const [cover, setCover] = useState<Cover | null>('welcome')
-  const [desktopOn, setDesktopOn] = useState(false)
+  const [cover, setCover] = useState<Cover | null>(() => (hasCompletedIntro() ? null : 'welcome'))
+  const [desktopOn, setDesktopOn] = useState(() => hasCompletedIntro())
   const [leaving, setLeaving] = useState(false)
   const [backTarget, setBackTarget] = useState<'welcome' | 'desktop'>('welcome')
   const [welcomeKey, setWelcomeKey] = useState(0)
@@ -35,6 +53,7 @@ export default function SiteShell() {
 
   const finish = useCallback(
     (language: Language) => {
+      markIntroDone()
       setLanguage(language)
       setDesktopOn(true)
       setLeaving(true)
@@ -60,7 +79,7 @@ export default function SiteShell() {
     <div className="site-shell">
       {desktopOn ? (
         <div className={`site-desktop${leaving || cover === null ? ' is-shown' : ''}`}>
-          <HeroKV onChangeLanguage={openLanguage} onReplayIntro={replayIntro} />
+          <ResponsiveShell onChangeLanguage={openLanguage} onReplayIntro={replayIntro} />
         </div>
       ) : null}
 
