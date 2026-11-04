@@ -31,7 +31,6 @@ export default function ToolDock({
   const actions: Array<{ id: DockActionId; label: string; icon: string }> = [
     { id: 'images', label: t('dockImages'), icon: dockActions.images.icon },
     { id: 'contact', label: t('dockContact'), icon: dockActions.contact.icon },
-    { id: 'resume', label: t('dockResume'), icon: dockActions.resume.icon },
   ]
 
   return (

@@ -200,7 +200,17 @@ function AboutApp({ variant, onClose }: { variant: 'mobile' | 'tablet'; onClose:
     }, 600)
   }
 
-  const { profile, skills, experience, education, licenses, awards, contact } = aboutMeData
+  const {
+    profile,
+    skills,
+    experience,
+    projectExperience,
+    education,
+    licenses,
+    awards,
+    learningGrowth,
+    contact,
+  } = aboutMeData
 
   const content = (
     <div className="touch-about" ref={mainRef}>
@@ -231,15 +241,19 @@ function AboutApp({ variant, onClose }: { variant: 'mobile' | 'tablet'; onClose:
       >
         <h3>02 SKILLS</h3>
         <div className="touch-about__skill">
-          <h4>DESIGN</h4>
+          <h4>디자인</h4>
           <p>{skills.design.map((i) => i.name).join(' / ')}</p>
         </div>
         <div className="touch-about__skill">
-          <h4>PUBLISHING &amp; DEVELOPMENT</h4>
-          <p>{skills.development.map((i) => i.name).join(' / ')}</p>
+          <h4>웹 퍼블리싱</h4>
+          <p>{skills.publishing.map((i) => i.name).join(' / ')}</p>
         </div>
         <div className="touch-about__skill">
-          <h4>AI &amp; WORKFLOW</h4>
+          <h4>프론트엔드</h4>
+          <p>{skills.frontend.map((i) => i.name).join(' / ')}</p>
+        </div>
+        <div className="touch-about__skill">
+          <h4>AI 및 협업 도구</h4>
           <p>{skills.workflow.map((i) => i.name).join(' / ')}</p>
         </div>
       </section>
@@ -273,6 +287,7 @@ function AboutApp({ variant, onClose }: { variant: 'mobile' | 'tablet'; onClose:
           education.map((item) => (
             <p key={item.id}>
               <strong>{item.period}</strong> {item.school}
+              {item.status ? ` · ${item.status}` : ''}
             </p>
           ))
         ) : (
@@ -280,13 +295,29 @@ function AboutApp({ variant, onClose }: { variant: 'mobile' | 'tablet'; onClose:
         )}
       </section>
 
+      {aboutSectionVisible('projects') ? (
+        <section
+          data-section="projects"
+          ref={(n) => {
+            refs.current.projects = n
+          }}
+        >
+          <h3>05 PROJECT EXPERIENCE</h3>
+          {projectExperience.map((item) => (
+            <p key={item.id}>
+              <strong>{item.title}</strong> {item.role}
+            </p>
+          ))}
+        </section>
+      ) : null}
+
       <section
         data-section="license"
         ref={(n) => {
           refs.current.license = n
         }}
       >
-        <h3>05 LICENSE</h3>
+        <h3>06 LICENSE</h3>
         {licenses.length ? (
           licenses.map((item) => (
             <p key={item.id}>
@@ -305,11 +336,29 @@ function AboutApp({ variant, onClose }: { variant: 'mobile' | 'tablet'; onClose:
             refs.current.awards = n
           }}
         >
-          <h3>06 AWARDS</h3>
+          <h3>07 수상 내역</h3>
           {awards.map((item) => (
             <p key={item.id}>
-              <strong>{item.year}</strong> {item.name}
+              <strong>{item.date}</strong> {item.name} · {item.projectName}
+              {item.isTeamAward ? ' (팀 프로젝트)' : ''}
             </p>
+          ))}
+        </section>
+      ) : null}
+
+      {aboutSectionVisible('growth') ? (
+        <section
+          data-section="growth"
+          ref={(n) => {
+            refs.current.growth = n
+          }}
+        >
+          <h3>08 성장 과정</h3>
+          {learningGrowth.paragraphs.map((paragraph) => (
+            <p key={paragraph.slice(0, 20)}>{paragraph}</p>
+          ))}
+          {learningGrowth.steps.map((step) => (
+            <p key={step}>{step}</p>
           ))}
         </section>
       ) : null}
@@ -320,7 +369,7 @@ function AboutApp({ variant, onClose }: { variant: 'mobile' | 'tablet'; onClose:
           refs.current.contact = n
         }}
       >
-        <h3>{aboutSectionVisible('awards') ? '07' : '06'} CONTACT</h3>
+        <h3>09 연락처</h3>
         <ul>
           {contact.links.map((item) => (
             <li key={item.id}>

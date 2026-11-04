@@ -123,7 +123,6 @@ function HeroKVDesktop({ onChangeLanguage, onReplayIntro }: HeroKVProps) {
       ...tools.map((tool) => ({ kind: 'tool' as const, id: tool.id })),
       { kind: 'action', id: 'images' },
       { kind: 'action', id: 'contact' },
-      { kind: 'action', id: 'resume' },
     ]
 
     setOpen((current) => {
@@ -193,7 +192,7 @@ function HeroKVDesktop({ onChangeLanguage, onReplayIntro }: HeroKVProps) {
         <MenuBar
           overlay
           onContact={(origin) => selectAction('contact', origin)}
-          onResume={(origin) => selectAction('resume', origin)}
+          onOpenAbout={() => openAboutFolder()}
           onOpenProjects={(category) => openProjectCategory(category)}
           onHome={goHome}
           onChangeLanguage={onChangeLanguage}
@@ -268,6 +267,18 @@ function HeroKVDesktop({ onChangeLanguage, onReplayIntro }: HeroKVProps) {
           onCloseComplete={() => {
             setAboutOpen(false)
             setAboutClosing(false)
+          }}
+          onOpenProject={(id) => {
+            setAboutClosing(true)
+            setProjectsClosing(false)
+            setLaunchCategory(null)
+            setLaunchProjectId(id)
+            setLaunchProjectToken((token) => token + 1)
+            setProjectsOpen(true)
+            const nextPath = `/projects/${id}`
+            if (window.location.pathname !== nextPath) {
+              window.history.pushState({ projectId: id }, '', nextPath)
+            }
           }}
         />
       ) : null}

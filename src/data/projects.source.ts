@@ -55,11 +55,11 @@ export const projectRecords = [
     "font": "Pretendard",
     "fontStyles": ["Bold", "Medium", "Regular"],
     "screens": [
-      { "label": "01. HERO", "image": "asset/images/full-washfactory.png", "objectPosition": "center 0%" },
-      { "label": "02. 브랜드 소개", "image": "asset/images/full-washfactory.png", "objectPosition": "center 25%" },
-      { "label": "03. 창업 안내", "image": "asset/images/full-washfactory.png", "objectPosition": "center 50%" },
-      { "label": "04. 장비 소개", "image": "asset/images/full-washfactory.png", "objectPosition": "center 75%" },
-      { "label": "05. 문의하기", "image": "asset/images/full-washfactory.png", "objectPosition": "center 100%" }
+      { "label": "01. HERO", "image": "asset/images/full-washfactory.png", "fullImage": "asset/images/washfactory-hero.png", "objectPosition": "center 0%" },
+      { "label": "02. 브랜드 소개", "image": "asset/images/full-washfactory.png", "fullImage": "asset/images/washfactory-brand.png", "objectPosition": "center 25%" },
+      { "label": "03. 창업 안내", "image": "asset/images/full-washfactory.png", "fullImage": "asset/images/washfactory-startup.png", "objectPosition": "center 50%" },
+      { "label": "04. 장비 소개", "image": "asset/images/full-washfactory.png", "fullImage": "asset/images/washfactory-equipment.png", "objectPosition": "center 75%" },
+      { "label": "05. 문의하기", "image": "asset/images/full-washfactory.png", "fullImage": "asset/images/washfactory-contact.png", "objectPosition": "center 100%" }
     ],
     "mockup": "asset/images/transparent-washfactory.png",
     "devices": {
@@ -109,13 +109,13 @@ export const projectRecords = [
     ],
     "concept": "여름 바다의 청량함과 과일의 상큼함을 시각적으로 전달하여 제품의 특징을 직관적으로 표현했습니다.",
     "colors": [
-      "#FFD54D",
-      "#FF9800",
-      "#87CEFA",
+      "#78C0FC",
+      "#5484CC",
+      "#FCF0D8",
       "#FFFFFF",
-      "#333333"
+      "#2A2A2A"
     ],
-    "accent": "#FF9800",
+    "accent": "#78C0FC",
     "keywords": [
       "Fresh",
       "Sparkling",
@@ -183,13 +183,13 @@ export const projectRecords = [
     ],
     "concept": "미니멀한 톤과 따뜻한 질감으로 프리미엄 감성을 전달했습니다.",
     "colors": [
-      "#2C2C2C",
-      "#C4A882",
-      "#F5F5F5",
-      "#FFFFFF",
-      "#8B7355"
+      "#549090",
+      "#3C5448",
+      "#D8E4E4",
+      "#F0FCF0",
+      "#181818"
     ],
-    "accent": "#B08D57",
+    "accent": "#549090",
     "keywords": [
       "Premium",
       "Minimal",
@@ -257,13 +257,13 @@ export const projectRecords = [
     ],
     "concept": "따뜻한 베이지 톤과 여백으로 고급스러운 주거 감성을 표현했습니다.",
     "colors": [
-      "#D4C4B0",
-      "#8B7355",
-      "#F5F1ED",
-      "#FFFFFF",
+      "#9C9078",
+      "#6C6048",
+      "#D8C0B4",
+      "#FCF0E4",
       "#3D3D3D"
     ],
-    "accent": "#8B7355",
+    "accent": "#9C9078",
     "keywords": [
       "Modern",
       "Cozy",
@@ -331,13 +331,13 @@ export const projectRecords = [
     ],
     "concept": "따뜻한 베이지와 화이트로 깔끔하고 신뢰감 있는 분위기를 연출했습니다.",
     "colors": [
-      "#C4A882",
-      "#F5F1ED",
-      "#FFFFFF",
-      "#3D3D3D",
-      "#E8E0D8"
+      "#A88460",
+      "#78543C",
+      "#E4D8CC",
+      "#FCF0E4",
+      "#3D3D3D"
     ],
-    "accent": "#B89B72",
+    "accent": "#A88460",
     "keywords": [
       "Clean",
       "Premium",
@@ -405,13 +405,13 @@ export const projectRecords = [
     ],
     "concept": "그린과 화이트 톤으로 건강하고 신선한 브랜드 이미지를 구축했습니다.",
     "colors": [
-      "#7CB342",
+      "#60C048",
+      "#243C18",
+      "#CCE4C0",
       "#FFFFFF",
-      "#F1F8E9",
-      "#33691E",
-      "#FFEB3B"
+      "#2A2A2A"
     ],
-    "accent": "#7CB342",
+    "accent": "#60C048",
     "keywords": [
       "Healthy",
       "Fresh",
@@ -479,13 +479,13 @@ export const projectRecords = [
     ],
     "concept": "소프트 파스텔과 플로럴 무드로 감성적인 브랜드 경험을 설계했습니다.",
     "colors": [
-      "#E8D5E8",
-      "#C9A0DC",
-      "#FFFFFF",
-      "#F5F0F8",
-      "#6B4C7A"
+      "#9C9C84",
+      "#60483C",
+      "#CCCCB4",
+      "#E4E4D8",
+      "#0C0C0C"
     ],
-    "accent": "#B07CC6",
+    "accent": "#9C9C84",
     "keywords": [
       "Scent",
       "Calm",
@@ -517,7 +517,7 @@ export const projectRecords = [
   {
     "id": "crystal-glass",
     "type": "detail",
-    "title": "크리스탈 글라스",
+    "title": "Crystal Glass",
     "desc": [
       "빛을 담는 크리스탈 글라스",
       "일상의 특별함"
@@ -553,13 +553,13 @@ export const projectRecords = [
     ],
     "concept": "클리어 톤과 은은한 골드 포인트로 럭셔리 감성을 완성했습니다.",
     "colors": [
-      "#E8E8E8",
-      "#C9B896",
+      "#84C0F0",
+      "#60A8D8",
+      "#C0D8F0",
       "#FFFFFF",
-      "#1A1A1A",
-      "#F0EDE8"
+      "#787878"
     ],
-    "accent": "#B89B6A",
+    "accent": "#84C0F0",
     "keywords": [
       "Crystal",
       "Luxury",
@@ -627,13 +627,13 @@ export const projectRecords = [
     ],
     "concept": "한지 질감과 전통 문양으로 고급 전통 공예의 품격을 표현했습니다.",
     "colors": [
-      "#1A1A1A",
-      "#C9A227",
-      "#F5F0E8",
+      "#D8C0A8",
+      "#242424",
+      "#F0E4D8",
       "#FFFFFF",
-      "#8B4513"
+      "#0C0C0C"
     ],
-    "accent": "#C9A227",
+    "accent": "#D8C0A8",
     "keywords": [
       "Traditional",
       "Craft",
@@ -701,13 +701,13 @@ export const projectRecords = [
     ],
     "concept": "우드 톤과 자연 그린으로 친환경·내구성 이미지를 전달했습니다.",
     "colors": [
-      "#8B6914",
-      "#D4A574",
-      "#F5F0E8",
-      "#FFFFFF",
-      "#2E5C3E"
+      "#60483C",
+      "#D8A86C",
+      "#C0B4A8",
+      "#FCF0E4",
+      "#0C0C0C"
     ],
-    "accent": "#3E7A52",
+    "accent": "#60483C",
     "keywords": [
       "Wood",
       "Durable",
@@ -775,13 +775,13 @@ export const projectRecords = [
     ],
     "concept": "라이트 블루와 화이트로 시원하고 깔끔한 썸머 케어 무드를 표현했습니다.",
     "colors": [
-      "#87CEEB",
+      "#60A8FC",
+      "#189CFC",
+      "#D8E4FC",
       "#FFFFFF",
-      "#E3F2FD",
-      "#4FC3F7",
-      "#FFD54F"
+      "#2A2A2A"
     ],
-    "accent": "#29B6F6",
+    "accent": "#60A8FC",
     "keywords": [
       "Cool",
       "Fresh",

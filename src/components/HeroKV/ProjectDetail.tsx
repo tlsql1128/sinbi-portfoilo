@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
+import { getDetailDesignSystem } from '../../data/detailDesignSystem'
+import { getDetailPageNarrative } from '../../data/detailPageNarrative'
 import { type CaseSection, type Project } from '../../data/projects'
 import './ProjectDetail.css'
 
@@ -138,7 +140,28 @@ function SectionHeading({ index, title, inline = false }: { index: number; title
 
 const deviceOrder = ['desktop', 'tablet', 'mobile'] as const
 
-function ScreenLightbox({ src, alt, onClose }: { src: string; alt: string; onClose: () => void }) {
+function ScreenLightbox({
+  src,
+  alt,
+  onClose,
+  objectPosition,
+  slice,
+}: {
+  src: string
+  alt: string
+  onClose: () => void
+  objectPosition?: string
+  /** Match MAIN SCREENS thumb crop (object-fit:cover + same object-position). */
+  slice?: boolean
+}) {
+  const [orientation, setOrientation] = useState<'landscape' | 'portrait' | null>(null)
+  const [naturalWidth, setNaturalWidth] = useState<number | null>(null)
+
+  useEffect(() => {
+    setOrientation(null)
+    setNaturalWidth(null)
+  }, [src])
+
   useEffect(() => {
     const previousBody = document.body.style.overflow
     const main = document.querySelector('.projects-window__main')
@@ -160,13 +183,50 @@ function ScreenLightbox({ src, alt, onClose }: { src: string; alt: string; onClo
     }
   }, [onClose])
 
+  const frameClass = [
+    'case-lightbox__frame',
+    slice ? 'is-slice' : null,
+    !slice && orientation ? `is-${orientation}` : null,
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+  const imgStyle: CSSProperties = {
+    ...(slice && objectPosition ? { objectPosition } : {}),
+    // Never upscale past intrinsic pixels — low-res assets stay sharp.
+    ...(naturalWidth
+      ? {
+          maxWidth: `min(var(--lb-max), ${naturalWidth}px)`,
+        }
+      : {}),
+  }
+
   return createPortal(
     <div className="case-lightbox" onClick={onClose} role="presentation">
       <button type="button" className="case-lightbox__close" aria-label="닫기" onClick={onClose}>
         ×
       </button>
-      <div className="case-lightbox__frame" onClick={(event) => event.stopPropagation()}>
-        <img src={src} alt={alt} draggable={false} />
+      <div
+        className={frameClass}
+        style={
+          naturalWidth && slice
+            ? ({ ['--lb-natural' as string]: `${naturalWidth}px` } as CSSProperties)
+            : undefined
+        }
+        onClick={(event) => event.stopPropagation()}
+      >
+        <img
+          src={src}
+          alt={alt}
+          draggable={false}
+          style={imgStyle}
+          onLoad={(event) => {
+            const { naturalWidth: width, naturalHeight: height } = event.currentTarget
+            if (!width || !height) return
+            setNaturalWidth(width)
+            if (!slice) setOrientation(width >= height ? 'landscape' : 'portrait')
+          }}
+        />
       </div>
     </div>,
     document.body,
@@ -182,7 +242,12 @@ function ScreenGallery({
   title: string
   section: Extract<CaseSection, { type: 'screens' }>
 }) {
-  const [active, setActive] = useState<{ src: string; alt: string } | null>(null)
+  const [active, setActive] = useState<{
+    src: string
+    alt: string
+    objectPosition?: string
+    slice?: boolean
+  } | null>(null)
   const screens = (
     section.items ??
     (section.groups ?? []).flatMap((group, groupIndex) =>
@@ -190,6 +255,7 @@ function ScreenGallery({
         id: `${group.label}-${groupIndex}-${imageIndex}`,
         title: group.label,
         image,
+        fullImage: undefined,
         objectPosition: undefined,
       })),
     )
@@ -211,7 +277,22 @@ function ScreenGallery({
               <button
                 type="button"
                 className={`case-gallery__shot${screen.objectPosition ? ' is-slice' : ''}`}
-                onClick={() => setActive({ src: screen.image!, alt: screen.title })}
+                onClick={() => {
+                  if (screen.fullImage) {
+                    setActive({ src: screen.fullImage, alt: screen.title })
+                    return
+                  }
+                  if (screen.objectPosition) {
+                    setActive({
+                      src: screen.image!,
+                      alt: screen.title,
+                      objectPosition: screen.objectPosition,
+                      slice: true,
+                    })
+                    return
+                  }
+                  setActive({ src: screen.image!, alt: screen.title })
+                }}
               >
                 <img
                   src={screen.image}
@@ -229,7 +310,15 @@ function ScreenGallery({
           </article>
         ))}
       </div>
-      {active ? <ScreenLightbox src={active.src} alt={active.alt} onClose={() => setActive(null)} /> : null}
+      {active ? (
+        <ScreenLightbox
+          src={active.src}
+          alt={active.alt}
+          objectPosition={active.objectPosition}
+          slice={active.slice}
+          onClose={() => setActive(null)}
+        />
+      ) : null}
     </section>
   )
 }
@@ -487,9 +576,9 @@ interface ProjectDetailProps {
 function DetailPageProject({ project, previous, next, onBack, onOpen }: ProjectDetailProps) {
   const lines = project.subtitle.split('\n').map((line) => line.trim()).filter(Boolean)
   const features = project.features ?? []
-  const colors = project.colors ?? []
-  const zoom = (project.zoom ?? []).filter((item) => item.title || item.desc)
   const tools = project.tools ?? []
+  const narrative = getDetailPageNarrative(project.id)
+  const designSystem = getDetailDesignSystem(project.id)
   const [previewOpen, setPreviewOpen] = useState(false)
 
   return (
@@ -558,73 +647,88 @@ function DetailPageProject({ project, previous, next, onBack, onOpen }: ProjectD
             />
           ) : null}
 
-          {project.concept || colors.length > 0 ? (
+          {project.concept || designSystem ? (
             <section className="dpp-block">
               <p className="dpp-block__num">02</p>
               <h3>DESIGN SYSTEM</h3>
               {project.concept ? <p className="dpp-block__text">{project.concept}</p> : null}
               <div className="dpp-concept">
-                <div>
-                  {colors.length > 0 ? (
-                    <div className="dpp-concept__group">
-                      <p className="dpp-label">COLOR</p>
-                      <ul className="dpp-colors">
-                        {colors.map((color) => (
-                          <li key={color}>
-                            <i style={{ background: color }} />
-                            <span>{color}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : null}
+                {designSystem && designSystem.colors.length > 0 ? (
                   <div className="dpp-concept__group">
-                    <p className="dpp-label">TYPOGRAPHY</p>
+                    <p className="dpp-label">COLOR PALETTE</p>
+                    <ul className="dpp-colors dpp-colors--roles">
+                      {designSystem.colors.map((color) => (
+                        <li key={`${color.role}-${color.hex}`}>
+                          <i style={{ background: color.hex }} />
+                          <span className="dpp-colors__hex">{color.hex}</span>
+                          <span className="dpp-colors__role">{color.role}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+                <div className="dpp-concept__group">
+                  <p className="dpp-label">
+                    {designSystem?.fontName ? 'TYPOGRAPHY' : '타이포그래피 구성'}
+                  </p>
+                  {designSystem?.fontName ? (
                     <div className="dpp-type">
                       <p>Aa</p>
                       <div>
-                        <strong>Pretendard</strong>
-                        <span>Bold</span>
-                        <span>Medium</span>
-                        <span>Regular</span>
+                        <strong>{designSystem.fontName}</strong>
+                        <span>확인된 서체</span>
                       </div>
                     </div>
-                  </div>
+                  ) : (
+                    <ul className="dpp-type-levels">
+                      {(designSystem?.typography ?? []).map((level) => (
+                        <li key={level.label}>
+                          <strong>{level.label}</strong>
+                          <span>{level.description}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               </div>
             </section>
           ) : null}
 
-          {project.detailImage ? (
-            <section className="dpp-block">
-              <p className="dpp-block__num">03</p>
-              <h3>FULL DETAIL PAGE</h3>
-              <p className="dpp-block__text">실제 상세페이지의 전체 흐름을 한눈에 확인할 수 있습니다.</p>
-              <div className="dpp-timeline" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-                <span />
-                <span />
-              </div>
-            </section>
-          ) : null}
+          <section className="dpp-block dpp-structure">
+            <p className="dpp-block__num">03</p>
+            <h3>CONTENT STRUCTURE</h3>
+            <p className="dpp-block__headline">{narrative.structureHeadline}</p>
+            <p className="dpp-block__text">{narrative.structureLead}</p>
+            <ol className="dpp-structure__list">
+              {narrative.structureSteps.map((step, index) => (
+                <li key={step.title} className="dpp-structure__item">
+                  <div className="dpp-structure__head">
+                    <span className="dpp-structure__index" aria-hidden="true">
+                      {pad(index + 1)}
+                    </span>
+                    <h4>{step.title}</h4>
+                  </div>
+                  <p>{step.body}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
 
-          {zoom.length > 0 ? (
-            <section className="dpp-block">
-              <p className="dpp-block__num">04</p>
-              <h3>ZOOM DETAIL</h3>
-              <p className="dpp-block__text">주요 영역을 확대하여 디자인 요소와 정보를 더 자세히 보여줍니다.</p>
-              <ul className="dpp-zoom">
-                {zoom.map((item) => (
-                  <li key={item.title}>
-                    <h4>{item.title}</h4>
-                    {item.desc ? <p>{item.desc}</p> : null}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
+          <section className="dpp-block dpp-strategy">
+            <p className="dpp-block__num">04</p>
+            <h3>DESIGN STRATEGY</h3>
+            <p className="dpp-block__headline">{narrative.strategyHeadline}</p>
+            <p className="dpp-block__text">{narrative.strategyLead}</p>
+            <ul className="dpp-strategy__grid">
+              {narrative.strategyItems.map((item) => (
+                <li key={item.label} className="dpp-strategy__item">
+                  <p className="dpp-strategy__label">{item.label}</p>
+                  <h4>{item.title}</h4>
+                  <p>{item.body}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
 
         {project.detailImage ? (

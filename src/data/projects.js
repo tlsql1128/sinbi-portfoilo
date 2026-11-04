@@ -97,12 +97,16 @@ function toProject(record, index) {
         });
     }
     const screens = (record.screens ?? [])
-        .map((screen, screenIndex) => ({
-        id: `${record.id}-screen-${screenIndex}`,
-        title: screenTitle(screen.label),
-        image: projectImage(screen.image),
-        ...(screen.objectPosition ? { objectPosition: screen.objectPosition } : {}),
-    }))
+        .map((screen, screenIndex) => {
+        const fullImage = projectImage(screen.fullImage);
+        return {
+            id: `${record.id}-screen-${screenIndex}`,
+            title: screenTitle(screen.label),
+            image: projectImage(screen.image),
+            ...(fullImage ? { fullImage } : {}),
+            ...(screen.objectPosition ? { objectPosition: screen.objectPosition } : {}),
+        };
+    })
         .filter((screen) => Boolean(screen.image));
     const detailImage = projectImage(record.detailImage);
     if (record.type !== 'detail' && screens.length > 0) {

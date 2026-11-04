@@ -72,7 +72,13 @@ export type CaseSection =
   | {
       type: 'screens'
       title?: string
-      items?: { id: string | number; title: string; image?: string | null; objectPosition?: string }[]
+      items?: {
+        id: string | number
+        title: string
+        image?: string | null
+        fullImage?: string | null
+        objectPosition?: string
+      }[]
       groups?: { label: string; layout: ScreenLayout; images: (string | null)[]; ratio?: string }[]
     }
   | {
@@ -144,7 +150,7 @@ type ProjectRecord = {
   font?: string
   fontStyles?: string[]
   keywords?: string[]
-  screens?: { label: string; image: string; objectPosition?: string }[]
+  screens?: { label: string; image: string; fullImage?: string; objectPosition?: string }[]
   mockup?: string
   devices?: { desktop?: string; tablet?: string; mobile?: string }
   detailImage?: string
@@ -176,7 +182,7 @@ function projectImage(legacyPath?: string) {
 const coverAliases: Record<string, string> = {
   leo: 'lemon',
   sentinel: 'sentinelarospace',
-  'crystal-glass': 'crystal glass',
+  'crystal-glass': 'Crystal Glass',
   'preservative-wood': 'preservative wood',
   'computational-platform': 'Computational Platform',
 }
@@ -252,12 +258,16 @@ function toProject(record: ProjectRecord, index: number): Project {
   }
 
   const screens = (record.screens ?? [])
-    .map((screen, screenIndex) => ({
-      id: `${record.id}-screen-${screenIndex}`,
-      title: screenTitle(screen.label),
-      image: projectImage(screen.image),
-      ...(screen.objectPosition ? { objectPosition: screen.objectPosition } : {}),
-    }))
+    .map((screen, screenIndex) => {
+      const fullImage = projectImage(screen.fullImage)
+      return {
+        id: `${record.id}-screen-${screenIndex}`,
+        title: screenTitle(screen.label),
+        image: projectImage(screen.image),
+        ...(fullImage ? { fullImage } : {}),
+        ...(screen.objectPosition ? { objectPosition: screen.objectPosition } : {}),
+      }
+    })
     .filter((screen) => Boolean(screen.image))
 
   const detailImage = projectImage(record.detailImage)

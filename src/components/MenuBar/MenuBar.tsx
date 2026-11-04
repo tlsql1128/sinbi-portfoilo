@@ -32,6 +32,7 @@ export interface MenuBarProps {
   overlay?: boolean
   onContact?: (origin: ModalOrigin) => void
   onResume?: (origin: ModalOrigin) => void
+  onOpenAbout?: (origin: ModalOrigin) => void
   onOpenProjects?: (category: ProjectFilter, origin: ModalOrigin) => void
   onHome?: () => void
   onChangeLanguage?: () => void
@@ -70,12 +71,13 @@ export default function MenuBar({
   overlay = false,
   onContact,
   onResume,
+  onOpenAbout,
   onOpenProjects,
   onHome,
   onChangeLanguage,
   onReplayIntro,
   onOpenGuide,
-  wallpaperId = 'ribbon',
+  wallpaperId = 'flower',
   onWallpaperChange,
   motionPlay = true,
   onMotionPlayChange,
@@ -136,13 +138,21 @@ export default function MenuBar({
       id: 'profile',
       label: t('menuProfile'),
       items: [
-        { id: 'about', label: t('itemAbout'), disabled: true },
         {
-          id: 'resume',
-          label: t('itemResume'),
-          disabled: !onResume,
-          onSelect: onResume,
+          id: 'about',
+          label: t('itemAbout'),
+          disabled: !onOpenAbout,
+          onSelect: onOpenAbout,
         },
+        ...(onResume
+          ? [
+              {
+                id: 'resume',
+                label: t('itemResume'),
+                onSelect: onResume,
+              },
+            ]
+          : []),
       ],
     },
     {

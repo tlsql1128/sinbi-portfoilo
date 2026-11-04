@@ -102,51 +102,6 @@ function ContactRow({
   )
 }
 
-function ResumeBody({ action }: { action: Extract<DockAction, { id: 'resume' }> }) {
-  const file = (
-    <>
-      <span className="tool-modal__file-copy">
-        <span className="tool-modal__file-label">PDF</span>
-        <span className="tool-modal__file-name">{action.fileName}</span>
-      </span>
-      <span className="tool-modal__file-open" aria-hidden="true">
-        ↗
-      </span>
-    </>
-  )
-
-  return (
-    <>
-      <header className="tool-modal__header">
-        <img className="tool-modal__icon" src={action.icon} alt="" draggable={false} />
-        <div className="tool-modal__heading">
-          <h2 id="tool-modal-title" className="tool-modal__name">
-            {action.title}
-          </h2>
-        </div>
-      </header>
-
-      <p className="tool-modal__description">{action.description}</p>
-
-      <div className="tool-modal__used">
-        <p className="tool-modal__used-label">RESUME FILE</p>
-        {action.resumeUrl ? (
-          <a
-            className="tool-modal__file is-link"
-            href={action.resumeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {file}
-          </a>
-        ) : (
-          <div className="tool-modal__file">{file}</div>
-        )}
-      </div>
-    </>
-  )
-}
-
 function ToolBody({ tool }: { tool: ToolItem }) {
   return (
     <>
@@ -250,7 +205,6 @@ export default function ToolModal({
   if (tool) body = <ToolBody tool={tool} />
   else if (action?.id === 'contact') body = <ContactBody action={action} />
   else if (action?.id === 'images') body = <GalleryPanel onCloseModal={onClose} />
-  else if (action?.id === 'resume') body = <ResumeBody action={action} />
 
   return (
     <div

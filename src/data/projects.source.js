@@ -55,11 +55,11 @@ export const projectRecords = [
         "font": "Pretendard",
         "fontStyles": ["Bold", "Medium", "Regular"],
         "screens": [
-            { "label": "01. HERO", "image": "asset/images/full-washfactory.png", "objectPosition": "center 0%" },
-            { "label": "02. 브랜드 소개", "image": "asset/images/full-washfactory.png", "objectPosition": "center 25%" },
-            { "label": "03. 창업 안내", "image": "asset/images/full-washfactory.png", "objectPosition": "center 50%" },
-            { "label": "04. 장비 소개", "image": "asset/images/full-washfactory.png", "objectPosition": "center 75%" },
-            { "label": "05. 문의하기", "image": "asset/images/full-washfactory.png", "objectPosition": "center 100%" }
+            { "label": "01. HERO", "image": "asset/images/full-washfactory.png", "fullImage": "asset/images/washfactory-hero.png", "objectPosition": "center 0%" },
+            { "label": "02. 브랜드 소개", "image": "asset/images/full-washfactory.png", "fullImage": "asset/images/washfactory-brand.png", "objectPosition": "center 25%" },
+            { "label": "03. 창업 안내", "image": "asset/images/full-washfactory.png", "fullImage": "asset/images/washfactory-startup.png", "objectPosition": "center 50%" },
+            { "label": "04. 장비 소개", "image": "asset/images/full-washfactory.png", "fullImage": "asset/images/washfactory-equipment.png", "objectPosition": "center 75%" },
+            { "label": "05. 문의하기", "image": "asset/images/full-washfactory.png", "fullImage": "asset/images/washfactory-contact.png", "objectPosition": "center 100%" }
         ],
         "mockup": "asset/images/transparent-washfactory.png",
         "devices": {
@@ -517,7 +517,7 @@ export const projectRecords = [
     {
         "id": "crystal-glass",
         "type": "detail",
-        "title": "크리스탈 글라스",
+        "title": "Crystal Glass",
         "desc": [
             "빛을 담는 크리스탈 글라스",
             "일상의 특별함"

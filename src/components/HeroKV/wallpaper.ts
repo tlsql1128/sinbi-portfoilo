@@ -11,8 +11,8 @@ export type WallpaperPrefs = {
 
 export const WALLPAPER_STORAGE_KEY = 'sinbi-wallpaper-v1'
 
-/** First visit default — ribbon (new KV). */
-export const WALLPAPER_DEFAULT_ID: WallpaperId = 'ribbon'
+/** First visit default — flower (플라워). */
+export const WALLPAPER_DEFAULT_ID: WallpaperId = 'flower'
 
 export const OBJET_VIDEO_SRC = objetVideo
 export const MOTION_VIDEO_SRC = kvMotionVideo

@@ -41,6 +41,23 @@
   user-select: none;
 }
 
+/* Wave: avoid continuous translate() compositing on a full-bleed video. */
+.kv-wallpaper__layer--wave {
+  contain: paint;
+}
+
+.kv-wallpaper__video--wave {
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  object-fit: cover;
+  object-position: center;
+}
+
 /*
   Flower: same full-bleed cover as other videos — scale only enough to
   fill the viewport (no letterbox). Not scaled beyond that cover size.
