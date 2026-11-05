@@ -1,0 +1,263 @@
+/* Mobile coach — reuses PC CoachMarks.css tokens; only layout / STEP 05 extras here. */
+
+.mobile-coach {
+  z-index: 40;
+  overflow: hidden;
+}
+
+/* STEP 05 — full-screen dim (no cutout). Widgets/Dock dark; UI + swipe hint above. */
+.mobile-coach__dim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+}
+
+.mobile-coach .coach__callout,
+.mobile-coach .coach__nav {
+  z-index: 2;
+}
+
+/* Final step only — keep title / copy / chrome crisp on the darker dim. */
+.mobile-coach.is-final-step .coach__note,
+.mobile-coach.is-final-step .coach__line,
+.mobile-coach.is-final-step .mobile-coach__title {
+  color: #ffffff;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+}
+
+.mobile-coach.is-final-step .coach__count,
+.mobile-coach.is-final-step .coach__btn--prev,
+.mobile-coach.is-final-step .mobile-coach__skip {
+  color: #ffffff;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
+}
+
+.mobile-coach.is-final-step .mobile-coach__skip {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* STEP 05 — single stacked group (gesture → copy → nav) */
+.mobile-coach__final {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(88px, 14vh, 120px);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(320px, calc(100vw - 40px));
+  transform: translateX(-50%);
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+.mobile-coach__final .mobile-coach__swipe-hint {
+  position: relative;
+  left: auto;
+  top: auto;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 0 0 clamp(18px, 2.8vw, 24px);
+  transform: none;
+  pointer-events: none;
+}
+
+.mobile-coach__final-copy {
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+  transform: none !important;
+  width: 100%;
+  margin: 0;
+  justify-content: center;
+}
+
+.mobile-coach__final .mobile-coach__title {
+  margin: 0 0 clamp(10px, 1.6vw, 12px);
+}
+
+.mobile-coach__final .coach__note {
+  width: 100%;
+  max-width: 100%;
+}
+
+.mobile-coach__final .coach__line {
+  white-space: normal;
+  word-break: keep-all;
+}
+
+.mobile-coach__final-nav {
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+  transform: none !important;
+  width: 100%;
+  margin: clamp(24px, 4vw, 32px) 0 0;
+  gap: clamp(14px, 2.4vw, 18px);
+}
+
+.mobile-coach__nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(320px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.mobile-coach__nav-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  pointer-events: none;
+}
+
+.mobile-coach__skip {
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 248, 242, 0.72);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.mobile-coach__title {
+  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.mobile-coach__swipe-hint {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.mobile-coach__swipe-chevron {
+  color: #ffffff;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+  animation: mobile-coach-chevron 2.4s ease-in-out infinite;
+}
+
+.mobile-coach__swipe-chevron:last-child {
+  animation-delay: 0.12s;
+}
+
+.mobile-coach__swipe-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+  animation: mobile-coach-dot 2.4s ease-in-out infinite;
+}
+
+@keyframes mobile-coach-chevron {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes mobile-coach-dot {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-20px);
+  }
+  50% {
+    transform: translateX(0);
+  }
+  75% {
+    transform: translateX(20px);
+  }
+}
+
+/* Theme layer nudge — only while STEP 05 is active (class toggled from JS). */
+.mobile-theme-layer.is-coach-swipe .mobile-theme-layer__bg.is-on {
+  animation: mobile-theme-coach-swipe 2.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes mobile-theme-coach-swipe {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-20px);
+  }
+  50% {
+    transform: translateX(0);
+  }
+  75% {
+    transform: translateX(20px);
+  }
+}
+
+@media (max-width: 360px) {
+  .mobile-coach__nav-row {
+    gap: 14px;
+  }
+
+  .coach__note {
+    max-width: calc(100vw - 40px);
+    font-size: 15px;
+  }
+
+  .mobile-coach__final {
+    bottom: clamp(72px, 12vh, 100px);
+    width: min(300px, calc(100vw - 32px));
+  }
+}
+
+@media (max-height: 700px) {
+  .mobile-coach__final {
+    bottom: clamp(72px, 10vh, 96px);
+  }
+
+  .mobile-coach__final .mobile-coach__swipe-hint {
+    margin-bottom: clamp(14px, 2vw, 20px);
+  }
+
+  .mobile-coach__final-nav {
+    margin-top: clamp(20px, 3vw, 28px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-coach__swipe-chevron,
+  .mobile-coach__swipe-dot,
+  .mobile-theme-layer.is-coach-swipe .mobile-theme-layer__bg.is-on {
+    animation: none;
+  }
+}

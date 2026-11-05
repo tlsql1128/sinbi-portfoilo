@@ -42,3 +42,77 @@
   --widget-accent-hover: #8d9fd5;
   --widget-accent-soft: #e8ecf8;
 }
+
+/* Shared chrome used by MobileHome + TabletHome (was in mobile.css). */
+.touch-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+  padding: 0 4px;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--touch-ink);
+}
+
+.touch-status__glyphs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.touch-status__wifi,
+.touch-status__battery {
+  display: inline-block;
+  background: currentColor;
+  opacity: 0.75;
+}
+
+.touch-status__wifi {
+  width: 15px;
+  height: 11px;
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+  opacity: 0.35;
+  border-radius: 1px;
+}
+
+.touch-status__battery {
+  width: 22px;
+  height: 10px;
+  border-radius: 3px;
+  opacity: 0.45;
+}
+
+.touch-theme {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 16px;
+}
+
+.touch-theme__btn {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.45);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 11px;
+  color: var(--touch-muted);
+  cursor: pointer;
+  transition: transform 160ms ease;
+}
+
+.touch-theme__btn:active {
+  transform: scale(0.96);
+}
+
+.touch-theme__btn.is-on {
+  background: var(--project-accent-soft);
+  color: var(--project-accent-text);
+  font-weight: 600;
+}

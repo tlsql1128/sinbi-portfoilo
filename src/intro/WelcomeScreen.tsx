@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { DEVICE_MOBILE_MAX } from '../responsive/useDeviceType'
 import { welcomeGlyphs } from './welcomeGlyphs'
 import './WelcomeScreen.css'
 
@@ -64,6 +65,11 @@ function writingFrames(path: SVGPathElement, role: string) {
 
 const HOLD_MS = 400
 const FADE_MS = 600
+/** Mobile: role fades in after handwriting, then brief hold before exit fade. */
+const MOBILE_ROLE_FADE_MS = 500
+const MOBILE_HOLD_MS = 500
+const MOBILE_FADE_MS = 500
+
 const drawEndMs = Math.round(
   welcomeGlyphs.letters.reduce(
     (end, letter) =>
@@ -72,12 +78,23 @@ const drawEndMs = Math.round(
   ) * 1000,
 )
 
+function isMobileViewport() {
+  return window.matchMedia(`(max-width: ${DEVICE_MOBILE_MAX}px)`).matches
+}
+
 interface WelcomeScreenProps {
   onDone: () => void
 }
 
 export default function WelcomeScreen({ onDone }: WelcomeScreenProps) {
   const svgRef = useRef<SVGSVGElement>(null)
+  const [mobile] = useState(() => (typeof window !== 'undefined' ? isMobileViewport() : false))
+
+  const holdMs = mobile ? MOBILE_HOLD_MS : HOLD_MS
+  const fadeMs = mobile ? MOBILE_FADE_MS : FADE_MS
+  const roleFadeMs = mobile ? MOBILE_ROLE_FADE_MS : 0
+  const fadeDelayMs = drawEndMs + roleFadeMs + holdMs
+  const doneMs = fadeDelayMs + fadeMs
 
   useLayoutEffect(() => {
     const svg = svgRef.current
@@ -103,54 +120,71 @@ export default function WelcomeScreen({ onDone }: WelcomeScreenProps) {
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const timer = window.setTimeout(onDone, reduce ? HOLD_MS : drawEndMs + HOLD_MS + FADE_MS)
+    const timer = window.setTimeout(onDone, reduce ? holdMs : doneMs)
     return () => window.clearTimeout(timer)
-  }, [onDone])
+  }, [onDone, doneMs, holdMs])
 
   return (
-    <section className="welcome-screen" aria-label="welcome">
-      <svg
-        ref={svgRef}
-        className="welcome-screen__svg"
-        viewBox={welcomeGlyphs.viewBox}
-        aria-hidden="true"
+    <section
+      className={`welcome-screen${mobile ? ' welcome-screen--mobile' : ''}`}
+      aria-label="welcome"
+    >
+      <div
+        className="welcome-screen__group"
         style={{
-          ['--welcome-fade-delay' as string]: `${(drawEndMs + HOLD_MS) / 1000}s`,
-          ['--welcome-fade' as string]: `${FADE_MS / 1000}s`,
+          ['--welcome-fade-delay' as string]: `${fadeDelayMs / 1000}s`,
+          ['--welcome-fade' as string]: `${fadeMs / 1000}s`,
+          ['--welcome-role-delay' as string]: `${drawEndMs / 1000}s`,
+          ['--welcome-role-fade' as string]: `${MOBILE_ROLE_FADE_MS / 1000}s`,
         }}
       >
-        <defs>
+        {mobile ? (
+          <p className="welcome-screen__eyebrow">SINBI&apos;S PORTFOLIO · 2026</p>
+        ) : null}
+
+        <svg
+          ref={svgRef}
+          className="welcome-screen__svg"
+          viewBox={welcomeGlyphs.viewBox}
+          aria-hidden="true"
+        >
+          <defs>
+            {welcomeGlyphs.letters.map((letter, index) => (
+              <mask
+                key={index}
+                id={`welcome-pen-${index}`}
+                maskUnits="userSpaceOnUse"
+                maskContentUnits="userSpaceOnUse"
+                x={welcomeGlyphs.mask.x}
+                y={welcomeGlyphs.mask.y}
+                width={welcomeGlyphs.mask.w}
+                height={welcomeGlyphs.mask.h}
+              >
+                {letter.strokes.map((stroke, strokeIndex) => (
+                  <path
+                    key={strokeIndex}
+                    className="welcome-pen"
+                    d={stroke.pen}
+                    strokeWidth={letter.width}
+                    style={{
+                      ['--pen-length' as string]: stroke.length,
+                      ['--pen-duration' as string]: `${stroke.duration}s`,
+                      ['--pen-delay' as string]: `${stroke.delay}s`,
+                    }}
+                  />
+                ))}
+              </mask>
+            ))}
+          </defs>
           {welcomeGlyphs.letters.map((letter, index) => (
-            <mask
-              key={index}
-              id={`welcome-pen-${index}`}
-              maskUnits="userSpaceOnUse"
-              maskContentUnits="userSpaceOnUse"
-              x={welcomeGlyphs.mask.x}
-              y={welcomeGlyphs.mask.y}
-              width={welcomeGlyphs.mask.w}
-              height={welcomeGlyphs.mask.h}
-            >
-              {letter.strokes.map((stroke, strokeIndex) => (
-                <path
-                  key={strokeIndex}
-                  className="welcome-pen"
-                  d={stroke.pen}
-                  strokeWidth={letter.width}
-                  style={{
-                    ['--pen-length' as string]: stroke.length,
-                    ['--pen-duration' as string]: `${stroke.duration}s`,
-                    ['--pen-delay' as string]: `${stroke.delay}s`,
-                  }}
-                />
-              ))}
-            </mask>
+            <path key={index} d={letter.outline} fill="#ffffff" mask={`url(#welcome-pen-${index})`} />
           ))}
-        </defs>
-        {welcomeGlyphs.letters.map((letter, index) => (
-          <path key={index} d={letter.outline} fill="#ffffff" mask={`url(#welcome-pen-${index})`} />
-        ))}
-      </svg>
+        </svg>
+
+        {mobile ? (
+          <p className="welcome-screen__role">UI/UX DESIGNER · WEB DESIGNER</p>
+        ) : null}
+      </div>
     </section>
   )
 }

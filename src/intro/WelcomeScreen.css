@@ -4,6 +4,23 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+}
+
+.welcome-screen__group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 100vw);
+  max-width: 100%;
+  padding:
+    max(12px, env(safe-area-inset-top, 0px))
+    max(16px, env(safe-area-inset-right, 0px))
+    max(12px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
+  box-sizing: border-box;
+  text-align: center;
 }
 
 .welcome-screen__svg {
@@ -40,6 +57,66 @@
   }
 }
 
+/* Mobile-only identity lines — PC/tablet never enter this block for layout extras */
+@media (max-width: 767px) {
+  .welcome-screen {
+    height: 100dvh;
+    min-height: 100dvh;
+  }
+
+  .welcome-screen__svg {
+    width: min(78vw, 320px);
+  }
+
+  .welcome-screen--mobile .welcome-screen__group {
+    animation: welcome-fade var(--welcome-fade, 0.5s) ease-in-out var(--welcome-fade-delay, 4.3s) forwards;
+  }
+
+  /* Keep svg visible while the group fades (avoid double fade). */
+  .welcome-screen--mobile .welcome-screen__svg {
+    animation: none;
+    opacity: 1;
+  }
+
+  .welcome-screen__eyebrow {
+    margin: 0 0 22px;
+    max-width: min(92vw, 320px);
+    color: #7a5f66;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    line-height: 1.4;
+    text-transform: uppercase;
+    word-break: keep-all;
+  }
+
+  .welcome-screen__role {
+    margin: 18px 0 0;
+    max-width: min(92vw, 320px);
+    color: #7a5f66;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    line-height: 1.45;
+    text-transform: uppercase;
+    word-break: keep-all;
+    opacity: 0;
+    animation: welcome-role-in var(--welcome-role-fade, 0.5s) ease-out var(--welcome-role-delay, 3.28s) forwards;
+  }
+}
+
+@keyframes welcome-role-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .welcome-pen {
     animation: none;
@@ -47,6 +124,16 @@
   }
 
   .welcome-screen__svg {
+    animation: none;
+    opacity: 1;
+  }
+
+  .welcome-screen--mobile .welcome-screen__group {
+    animation: none;
+    opacity: 1;
+  }
+
+  .welcome-screen__role {
     animation: none;
     opacity: 1;
   }

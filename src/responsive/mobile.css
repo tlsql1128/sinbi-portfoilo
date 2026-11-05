@@ -1,277 +1,613 @@
+/* Mobile home (≤767 via ResponsiveShell) — iOS-style layout only.
+   Do not import this file from tablet/desktop shells. */
+
 .mobile-home {
+  --mobile-gutter: 18px;
+  --mobile-stack-gap: clamp(6px, 1.4vh, 14px);
+  --mobile-card-pad: clamp(10px, 1.6vh, 14px);
   position: relative;
-  min-height: 100dvh;
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
   display: flex;
   flex-direction: column;
   color: var(--touch-ink);
   overflow: hidden;
   padding:
-    max(8px, env(safe-area-inset-top))
-    16px
-    0;
+    max(10px, env(safe-area-inset-top, 0px))
+    var(--mobile-gutter)
+    max(10px, env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
+  overscroll-behavior: none;
+  touch-action: manipulation;
 }
 
-.mobile-home__bg {
+.mobile-theme-layer {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background:
-    radial-gradient(120% 80% at 50% -10%, var(--widget-accent-soft), transparent 55%),
-    linear-gradient(165deg, #f7f1ec 0%, #efe4de 48%, #e8d9d4 100%);
+  overflow: hidden;
+  pointer-events: none;
 }
 
-.mobile-home > *:not(.mobile-home__bg) {
+.mobile-theme-layer__bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.mobile-theme-layer__bg.is-on {
+  opacity: 1;
+}
+
+.mobile-home__gesture {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.mobile-home.is-theme-armed .mobile-home__gesture {
+  cursor: grab;
+}
+
+.mobile-home__main {
   position: relative;
   z-index: 1;
-}
-
-.touch-status {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 28px;
-  padding: 0 4px;
-  font-family: 'Pretendard', sans-serif;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.touch-status__glyphs {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.touch-status__wifi,
-.touch-status__battery {
-  display: inline-block;
-  background: currentColor;
-  opacity: 0.75;
-}
-
-.touch-status__wifi {
-  width: 15px;
-  height: 11px;
-  clip-path: polygon(0 100%, 50% 0, 100% 100%);
-  opacity: 0.35;
-  border-radius: 1px;
-}
-
-.touch-status__battery {
-  width: 22px;
-  height: 10px;
-  border-radius: 3px;
-  opacity: 0.45;
-}
-
-.mobile-home__scroll {
   flex: 1 1 auto;
   min-height: 0;
-  overflow: auto;
-  padding: 8px 0 calc(96px + env(safe-area-inset-bottom));
-  -webkit-overflow-scrolling: touch;
-}
-
-.mobile-home__brand {
-  margin: 10px 0 12px;
-  text-align: center;
-  font-family: 'MaruBuri', 'Pretendard', sans-serif;
-  font-size: clamp(28px, 8vw, 36px);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--touch-ink);
-}
-
-.touch-theme {
+  overflow: hidden;
   display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 16px;
+  flex-direction: column;
+  pointer-events: none;
 }
 
-.touch-theme__btn {
-  min-height: 32px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.45);
-  font-family: 'Pretendard', sans-serif;
-  font-size: 11px;
-  color: var(--touch-muted);
-  cursor: pointer;
+.mobile-home__main .mw-card,
+.mobile-home__main button,
+.mobile-home__main input,
+.mobile-home__main a {
+  pointer-events: auto;
 }
 
-.touch-theme__btn.is-on {
-  background: var(--project-accent-soft);
-  color: var(--project-accent-text);
-  font-weight: 600;
-}
+/* —— Mobile widget stack (≤767 shell only) —— */
 
-.mobile-widgets {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 18px;
-}
-
-.mobile-widget {
-  min-height: 108px;
-  padding: 14px;
-  border-radius: 22px;
-  background: var(--touch-surface);
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  box-shadow: 0 8px 24px rgba(80, 55, 45, 0.06);
-  backdrop-filter: blur(12px);
-}
-
-.mobile-widget--today,
-.mobile-widget--player {
-  grid-column: 1 / -1;
-}
-
-.mobile-widget__eyebrow {
+.mw-stack {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--mobile-stack-gap);
   margin: 0;
-  font-size: 10px;
+  box-sizing: border-box;
+}
+
+.mw-pair {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--mobile-stack-gap);
+  width: 100%;
+  box-sizing: border-box;
+  align-items: start;
+}
+
+.mw-card {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.mw-card__label {
+  margin: 0;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   color: var(--widget-accent);
 }
 
-.mobile-widget__big {
-  margin: 10px 0 0;
-  font-size: 34px;
-  font-weight: 700;
-  line-height: 1;
+/* Calendar — full width Widgetsmith layout */
+.mw-calendar {
+  flex: 0 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.38fr) minmax(0, 0.62fr);
+  gap: clamp(6px, 1vh, 10px);
+  align-items: stretch;
+  min-height: 0;
+  max-height: min(168px, 28vh);
+  padding: var(--mobile-card-pad) var(--mobile-card-pad) clamp(8px, 1.2vh, 12px);
 }
 
-.mobile-widget__sub,
-.mobile-widget__title {
-  margin: 6px 0 0;
-  font-size: 13px;
-}
-
-.mobile-widget__title {
-  font-size: 18px;
-  font-weight: 650;
-}
-
-.mobile-widget ul {
-  margin: 10px 0 0;
-  padding-left: 16px;
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--touch-muted);
-}
-
-.mobile-widget__cta {
-  margin-top: 12px;
-  min-height: 36px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--project-accent-soft);
-  color: var(--project-accent-text);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.mobile-folders {
-  display: flex;
-  justify-content: center;
-  gap: 28px;
-  margin: 8px 0 18px;
-}
-
-.mobile-folder {
+.mw-calendar__hero {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  min-width: 72px;
+  justify-content: center;
+  min-width: 0;
+  text-align: center;
 }
 
-.mobile-folder img {
-  width: 64px;
-  height: 52px;
-  object-fit: contain;
-}
-
-.mobile-folder span,
-.mobile-app span,
-.mobile-dock span {
+.mw-calendar__weekday {
+  margin: 0;
   font-family: 'Pretendard', sans-serif;
-  font-size: 11px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--widget-accent);
+  text-align: center;
+}
+
+.mw-calendar__date {
+  margin: 2px 0 0;
+  font-family: 'Pretendard', sans-serif;
+  font-size: clamp(40px, 12vh, 64px);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  color: var(--touch-ink);
+  text-align: center;
+  width: 100%;
+}
+
+.mw-calendar__month {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.mw-calendar__month-title {
+  margin: 0 0 6px;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 12px;
+  font-weight: 650;
   color: var(--touch-ink);
 }
 
-.mobile-apps {
+.mw-calendar__week,
+.mw-calendar__grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px 8px;
-  justify-items: center;
-  padding: 0 4px 12px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px 0;
+  text-align: center;
 }
 
-.mobile-app {
+.mw-calendar__week span {
+  font-family: 'Pretendard', sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--touch-muted);
+}
+
+.mw-calendar__day {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
-  max-width: 72px;
-  min-height: 72px;
+  aspect-ratio: 1;
+  max-height: 18px;
+  margin: 0 auto;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--touch-ink);
+  border-radius: 999px;
+}
+
+.mw-calendar__day.is-out {
+  opacity: 0.28;
+}
+
+.mw-calendar__day.is-today {
+  background: color-mix(in srgb, var(--project-accent) 82%, #fff);
+  color: #fff;
+  font-weight: 700;
+}
+
+/* Todo + Weather — square tiles; leftover space below stays empty */
+.mw-todo,
+.mw-weather {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  padding: var(--mobile-card-pad);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.mw-todo__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.mw-todo__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.mw-todo__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--touch-ink);
+  word-break: keep-all;
+}
+
+.mw-todo__list li.is-done {
+  color: var(--touch-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.mw-todo__check {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--widget-accent) 55%, transparent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  line-height: 1;
+  color: #fff;
+}
+
+.mw-todo__check.is-on {
+  background: var(--project-accent);
+  border-color: var(--project-accent);
+}
+
+.mw-weather.is-idle {
+  justify-content: flex-start;
+}
+
+.mw-weather__message {
+  margin: auto 0;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 13px;
+  color: var(--touch-muted);
+  word-break: keep-all;
+}
+
+.mw-weather__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
+  justify-content: center;
 }
 
-.mobile-app img {
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
-  object-fit: cover;
-  box-shadow: 0 6px 16px rgba(70, 50, 45, 0.12);
+.mw-weather__main {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
 }
 
-.mobile-dock {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: max(10px, env(safe-area-inset-bottom));
-  z-index: 5;
+.mw-weather__glyph {
+  width: 28px;
+  height: 28px;
+  color: var(--widget-accent);
+  flex-shrink: 0;
+}
+
+.mw-weather__temp {
+  margin: 0;
+  font-family: 'Pretendard', sans-serif;
+  font-size: clamp(28px, 9vw, 36px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--touch-ink);
+  text-align: center;
+}
+
+.mw-weather__status {
+  margin: 8px 0 0;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--touch-ink);
+  text-align: center;
+  width: 100%;
+}
+
+.mw-weather__range {
+  margin: 4px 0 0;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 11px;
+  color: var(--touch-muted);
+  text-align: center;
+  width: 100%;
+}
+
+/* Music — full-width iOS player */
+.mw-music {
+  flex: 0 1 auto;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-  padding: 12px 10px 10px;
-  border-radius: 28px;
-  background: rgba(255, 252, 249, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 12px 36px rgba(70, 50, 45, 0.12);
+  grid-template-columns: minmax(84px, 34%) minmax(0, 1fr);
+  gap: clamp(8px, 1.4vh, 14px);
+  align-items: stretch;
+  min-height: clamp(100px, 18vh, 138px);
+  max-height: min(156px, 26vh);
+  padding: var(--mobile-card-pad);
 }
 
-.mobile-dock button {
-  min-height: 56px;
+.mw-music__art {
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+  align-self: center;
+  transition: transform 160ms ease;
+}
+
+.mw-music__art:active {
+  transform: scale(0.97);
+}
+
+.mw-music__art img,
+.mw-music__art-fallback {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mw-music__art-fallback {
+  background: var(--project-accent-soft);
+}
+
+.mw-music__panel {
+  min-width: 0;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  padding: 2px 4px 2px 0;
+}
+
+.mw-music__title {
+  margin: 0;
+  font-family: 'Pretendard', sans-serif;
+  font-size: clamp(15px, 4.2vw, 17px);
+  font-weight: 650;
+  line-height: 1.25;
+  color: var(--touch-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mw-music__artist {
+  margin: 3px 0 0;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 12px;
+  color: var(--touch-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mw-music__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.mw-music__controls button {
+  width: 40px;
+  height: 40px;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--touch-ink);
+  cursor: pointer;
+  transition: transform 160ms ease;
+}
+
+.mw-music__controls button:active {
+  transform: scale(0.95);
+}
+
+.mw-music__play {
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--touch-ink);
+}
+
+.mw-music__progress {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mw-music__track {
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(80, 55, 45, 0.14);
+  overflow: hidden;
+}
+
+.mw-music__track span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--project-accent) 70%, #fff);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.mw-music__times {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 10px;
+  color: var(--touch-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* —— iOS Dock (mobile shell only; never applied to PC/tablet Dock) —— */
+
+.mobile-home > .ios-dock {
+  position: relative;
+  z-index: 5;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: clamp(6px, 1.2vh, 12px) 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 0;
+  min-height: 64px;
+  height: auto;
+  padding: clamp(8px, 1.2vh, 12px) 10px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.1);
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+
+/* DEV-only theme / coach control */
+.mobile-theme-dev {
+  position: fixed;
+  right: 10px;
+  top: 50%;
+  z-index: 30;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.mobile-theme-dev__row {
+  display: flex;
   align-items: center;
   gap: 4px;
+}
+
+.mobile-theme-dev__row span {
+  min-width: 44px;
+  text-align: center;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--touch-ink);
+}
+
+.mobile-theme-dev button {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0 6px;
   border: 0;
-  background: transparent;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--touch-ink);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.mobile-dock img {
-  width: 48px;
-  height: 48px;
+.mobile-theme-dev__coach {
+  width: 100%;
+  font-size: 11px !important;
+}
+
+.ios-dock button {
+  flex: 1 1 0;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 160ms ease;
+}
+
+.ios-dock button:active {
+  transform: scale(0.95);
+}
+
+.ios-dock img {
+  display: block;
+  width: clamp(56px, 14vw, 62px);
+  height: clamp(56px, 14vw, 62px);
+  max-width: 64px;
+  max-height: 64px;
   object-fit: contain;
-  border-radius: 12px;
+  border-radius: 0;
+  background: transparent;
+  pointer-events: none;
+  flex-shrink: 0;
 }
 
 .mobile-overlay {
@@ -279,14 +615,90 @@
   inset: 0;
   z-index: 20;
   background: rgba(40, 28, 26, 0.28);
-  animation: touch-fade 280ms ease;
+  animation: mobile-overlay-in 240ms ease;
 }
 
-@keyframes touch-fade {
+@keyframes mobile-overlay-in {
   from {
     opacity: 0;
   }
   to {
     opacity: 1;
+  }
+}
+
+/* Short / narrow phones — tighten spacing first */
+@media (max-height: 720px) {
+  .mobile-home {
+    --mobile-stack-gap: clamp(4px, 1vh, 10px);
+    --mobile-card-pad: clamp(8px, 1.2vh, 12px);
+  }
+
+  .mw-calendar {
+    max-height: min(148px, 26vh);
+  }
+
+  .mw-music {
+    min-height: clamp(92px, 16vh, 120px);
+    max-height: min(132px, 22vh);
+  }
+
+  .mw-todo__list {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 374px) {
+  .mobile-home {
+    --mobile-gutter: 14px;
+  }
+
+  .mw-calendar__date {
+    font-size: clamp(36px, 11vh, 52px);
+  }
+
+  .mw-calendar__day {
+    font-size: 9px;
+    max-height: 16px;
+  }
+
+  .mw-todo__list li {
+    font-size: 11px;
+  }
+
+  .ios-dock {
+    padding: 8px;
+  }
+
+  .ios-dock img {
+    width: clamp(48px, 13vw, 54px);
+    height: clamp(48px, 13vw, 54px);
+  }
+}
+
+@media (min-width: 375px) and (max-width: 399px) {
+  .ios-dock img {
+    width: clamp(56px, 14vw, 60px);
+    height: clamp(56px, 14vw, 60px);
+  }
+}
+
+@media (min-width: 400px) and (max-width: 767px) {
+  .ios-dock img {
+    width: clamp(60px, 14vw, 64px);
+    height: clamp(60px, 14vw, 64px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ios-dock button,
+  .mw-music__art,
+  .mw-music__controls button,
+  .mobile-theme-layer__bg {
+    transition: none;
+  }
+
+  .mobile-overlay {
+    animation: none;
   }
 }

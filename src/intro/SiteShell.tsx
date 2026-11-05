@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import introImage from '../assets/images/intro/intro.png'
 import ResponsiveShell from '../responsive/ResponsiveShell'
+import { DEVICE_MOBILE_MAX } from '../responsive/useDeviceType'
 import type { Language } from '../i18n/translations'
 import { useI18n } from '../i18n/LanguageProvider'
 import LanguageScreen from './LanguageScreen'
@@ -11,7 +12,13 @@ type Cover = 'welcome' | 'language'
 
 const INTRO_STORAGE_KEY = 'sinbi-intro-done-v1'
 
+function isMobileViewport() {
+  return window.matchMedia(`(max-width: ${DEVICE_MOBILE_MAX}px)`).matches
+}
+
+/** PC/tablet: remember once. Mobile: show Welcome on every refresh. */
 function hasCompletedIntro() {
+  if (isMobileViewport()) return false
   try {
     return localStorage.getItem(INTRO_STORAGE_KEY) === '1'
   } catch {
@@ -20,6 +27,7 @@ function hasCompletedIntro() {
 }
 
 function markIntroDone() {
+  if (isMobileViewport()) return
   try {
     localStorage.setItem(INTRO_STORAGE_KEY, '1')
   } catch {
