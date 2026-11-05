@@ -21,7 +21,7 @@ export default function MobileFullPageViewer({ src, title, onClose }: MobileFull
     }
   }, [])
 
-  const distance = (a: Touch, b: Touch) => {
+  const distance = (a: { clientX: number; clientY: number }, b: { clientX: number; clientY: number }) => {
     const dx = a.clientX - b.clientX
     const dy = a.clientY - b.clientY
     return Math.hypot(dx, dy)
