@@ -45,32 +45,34 @@
   }
 }
 
-@media (max-width: 1199px) {
-  body {
-    overflow-x: hidden;
-    overflow-y: auto;
-  }
-
-  .hero-kv {
+/*
+  Legacy stacked squeeze layout.
+  Must NOT run at 1025–1199px: desktop shell (HeroKV) mounts there and should
+  keep the absolute PC composition while clamping sizes. A prior max-width:1199
+  breakpoint reflowed the desktop into a column around ~1113px.
+  Tablet uses .tablet-home (separate shell ≤1024); exclude it here.
+*/
+@media (max-width: 1024px) {
+  .hero-kv:not(.tablet-home) {
     width: 100%;
     height: auto;
     min-height: 100dvh;
     overflow: visible;
   }
 
-  .hero-kv__bg {
+  .hero-kv:not(.tablet-home) .hero-kv__bg {
     position: fixed;
     inset: 0;
   }
 
-  .hero-kv__bg::after {
+  .hero-kv:not(.tablet-home) .hero-kv__bg::after {
     content: '';
     position: absolute;
     inset: 0;
     background: rgba(250, 246, 242, 0.14);
   }
 
-  .hero-kv__ui {
+  .hero-kv:not(.tablet-home) .hero-kv__ui {
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -81,16 +83,16 @@
     box-sizing: border-box;
   }
 
-  .kv-side {
+  .hero-kv:not(.tablet-home) .kv-side {
     display: contents;
   }
 
-  .kv-clock,
-  .kv-brand,
-  .kv-files,
-  .kv-widget-stack,
-  .kv-snapshot-wrap,
-  .kv-snapshot {
+  .hero-kv:not(.tablet-home) .kv-clock,
+  .hero-kv:not(.tablet-home) .kv-brand,
+  .hero-kv:not(.tablet-home) .kv-files,
+  .hero-kv:not(.tablet-home) .kv-widget-stack,
+  .hero-kv:not(.tablet-home) .kv-snapshot-wrap,
+  .hero-kv:not(.tablet-home) .kv-snapshot {
     position: relative;
     inset: auto;
     top: auto;
@@ -104,16 +106,16 @@
     margin-left: auto;
   }
 
-  .kv-clock {
+  .hero-kv:not(.tablet-home) .kv-clock {
     order: 1;
   }
 
-  .kv-brand {
+  .hero-kv:not(.tablet-home) .kv-brand {
     order: 2;
     margin-top: 32px;
   }
 
-  .kv-files {
+  .hero-kv:not(.tablet-home) .kv-files {
     --folder-icon-size: calc(148px * 1.15);
     order: 3;
     display: grid;
@@ -125,23 +127,23 @@
     width: 100%;
   }
 
-  .kv-file,
-  .kv-file--projects,
-  .kv-file--about {
+  .hero-kv:not(.tablet-home) .kv-file,
+  .hero-kv:not(.tablet-home) .kv-file--projects,
+  .hero-kv:not(.tablet-home) .kv-file--about {
     width: 100%;
     max-width: 188px;
     transform: none;
   }
 
-  .kv-file:hover {
+  .hero-kv:not(.tablet-home) .kv-file:hover {
     transform: translateY(-4px);
   }
 
-  .kv-file:active {
+  .hero-kv:not(.tablet-home) .kv-file:active {
     transform: translateY(-1px);
   }
 
-  .kv-widget-stack {
+  .hero-kv:not(.tablet-home) .kv-widget-stack {
     order: 4;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -149,42 +151,42 @@
     margin-top: 44px;
   }
 
-  .kv-calendar {
+  .hero-kv:not(.tablet-home) .kv-calendar {
     grid-column: 1 / -1;
     width: 100%;
     max-width: none;
   }
 
-  .kv-weather,
-  .kv-memo {
+  .hero-kv:not(.tablet-home) .kv-weather,
+  .hero-kv:not(.tablet-home) .kv-memo {
     width: 100%;
     height: auto;
     max-width: none;
   }
 
-  .kv-snapshot-wrap {
+  .hero-kv:not(.tablet-home) .kv-snapshot-wrap {
     order: 5;
     max-width: 460px;
     margin-top: 16px;
   }
 
-  .kv-snapshot {
+  .hero-kv:not(.tablet-home) .kv-snapshot {
     order: 5;
     margin-top: 0;
   }
 
-  .tool-dock {
+  .hero-kv:not(.tablet-home) .tool-dock {
     position: fixed;
     bottom: max(16px, env(safe-area-inset-bottom, 0px));
     overflow-x: auto;
     scrollbar-width: none;
   }
 
-  .tool-dock::-webkit-scrollbar {
+  .hero-kv:not(.tablet-home) .tool-dock::-webkit-scrollbar {
     display: none;
   }
 
-  .tool-modal {
+  .hero-kv:not(.tablet-home) .tool-modal {
     position: fixed;
     inset: 0;
   }
@@ -321,3 +323,187 @@
     padding-left: 16px;
   }
 }
+
+/*
+  Mid-desktop only (1025–1440px).
+  ≥1441px → base PC CSS only (no overrides).
+  .tablet-home excluded. Does not rewrite shared widget chrome.
+*/
+@media (min-width: 1025px) and (max-width: 1440px) {
+  .hero-kv:not(.tablet-home) {
+    /* Prefer shrinking gutters before columns / type */
+    --kv-edge: clamp(36px, 4.2vw, 120px);
+    --kv-col-left: clamp(240px, 22.5vw, 300px);
+    --kv-col-right: clamp(240px, 23vw, 320px);
+    --kv-lane-gap: clamp(20px, 1.8vw, 32px);
+    --kv-stack-top: clamp(64px, 11dvh, 14%);
+    --kv-stack-gap: clamp(10px, 1.4dvh, 12px);
+    --kv-side-gap: clamp(22px, 3.2dvh, 36px);
+    --kv-pad-y: clamp(12px, 1.6dvh, 16px);
+    --kv-pad-x: clamp(14px, 1.3vw, 18px);
+    --kv-folder: clamp(110px, 11.5vw, 140px);
+    --kv-dock-h: clamp(80px, 9.5dvh, 96px);
+    --kv-dock-icon: clamp(52px, 5.6vw, 68px);
+    --kv-dock-gap: clamp(8px, 1vw, 14px);
+    --kv-dock-bottom: clamp(14px, 2dvh, 24px);
+    --kv-dock-reserve: calc(var(--kv-dock-h) + var(--kv-dock-bottom) + 16px);
+    /* 1050–1200 ≈ 50–64px; grow when lane allows */
+    --kv-brand-title: clamp(50px, 5.4vw, 72px);
+    --kv-brand-meta: clamp(12px, 1.05vw, 14px);
+    --kv-brand-track: clamp(0.14em, 0.16vw + 0.08em, 0.28em);
+  }
+
+  .hero-kv:not(.tablet-home) .kv-widget-stack {
+    top: var(--kv-stack-top);
+    left: var(--kv-edge);
+    width: var(--kv-col-left);
+    gap: var(--kv-stack-gap);
+    /* Do not clamp stack height — lets widgets size to content */
+    max-height: none;
+  }
+
+  .hero-kv:not(.tablet-home) .kv-side {
+    top: var(--kv-stack-top);
+    right: var(--kv-edge);
+    left: auto;
+    width: var(--kv-col-right);
+    gap: var(--kv-side-gap);
+    max-height: none;
+  }
+
+  .hero-kv:not(.tablet-home)[data-wallpaper='classic'] .kv-side,
+  .hero-kv:not(.tablet-home)[data-wallpaper='flower'] .kv-side {
+    top: clamp(72px, calc(var(--kv-stack-top) + 28px), calc(14% + 45px));
+    gap: clamp(24px, 3.4dvh, 40px);
+  }
+
+  .hero-kv:not(.tablet-home) .kv-files {
+    --folder-icon-size: var(--kv-folder);
+  }
+
+  /* Brand lane between columns — title as large as the lane allows */
+  .hero-kv:not(.tablet-home) .kv-brand {
+    left: calc(var(--kv-edge) + var(--kv-col-left) + var(--kv-lane-gap));
+    right: calc(var(--kv-edge) + var(--kv-col-right) + var(--kv-lane-gap));
+    width: auto;
+    max-width: none;
+    top: calc(58% - 30px);
+    transform: translateY(calc(-50% - 30px));
+  }
+
+  .hero-kv:not(.tablet-home) .kv-brand__title {
+    font-size: var(--kv-brand-title);
+    max-width: 100%;
+  }
+
+  .hero-kv:not(.tablet-home) .kv-brand__meta,
+  .hero-kv:not(.tablet-home) .kv-brand__tagline {
+    font-size: var(--kv-brand-meta);
+    letter-spacing: var(--kv-brand-track);
+    max-width: 100%;
+  }
+
+  /* Widgets: pad only — keep near-PC type; height from content */
+  .hero-kv:not(.tablet-home) .kv-calendar {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    padding: var(--kv-pad-y) var(--kv-pad-x) clamp(14px, 1.8dvh, 18px);
+    box-sizing: border-box;
+  }
+
+  .hero-kv:not(.tablet-home) .kv-calendar__grid {
+    flex: 0 0 auto;
+  }
+
+  /* Keep near-PC day metrics — width shrinks via column, not cell crush */
+  .hero-kv:not(.tablet-home) .kv-calendar__weekday {
+    height: 28px;
+    font-size: 13px;
+  }
+
+  .hero-kv:not(.tablet-home) .kv-calendar__day {
+    height: 32px;
+    font-size: 14px;
+  }
+
+  .hero-kv:not(.tablet-home) .kv-weather {
+    height: auto;
+    min-height: 136px;
+    padding: var(--kv-pad-y) var(--kv-pad-x) 12px;
+    box-sizing: border-box;
+  }
+
+  .hero-kv:not(.tablet-home) .kv-weather__temp {
+    font-size: clamp(30px, 2.9vw, 34px);
+  }
+
+  .hero-kv:not(.tablet-home) .kv-memo {
+    height: auto;
+    min-height: 152px;
+    padding: var(--kv-pad-y) var(--kv-pad-x);
+    box-sizing: border-box;
+  }
+
+  .hero-kv:not(.tablet-home) .kv-memo__list {
+    gap: 8px;
+  }
+
+  .hero-kv:not(.tablet-home) .kv-memo__item {
+    font-size: 13px;
+  }
+
+  .hero-kv:not(.tablet-home) .kv-snapshot-wrap:has(.kv-player) {
+    width: min(360px, 100%);
+  }
+
+  .hero-kv:not(.tablet-home) .kv-player--mini {
+    min-height: 100px;
+    max-height: 110px;
+  }
+
+  .hero-kv:not(.tablet-home) .tool-dock {
+    bottom: var(--kv-dock-bottom);
+    height: var(--kv-dock-h);
+    padding: clamp(8px, 1.1dvh, 12px) clamp(14px, 1.4vw, 22px);
+    max-width: calc(100vw - 2 * var(--kv-edge));
+  }
+
+  .hero-kv:not(.tablet-home) .dock-tools,
+  .hero-kv:not(.tablet-home) .dock-actions {
+    gap: var(--kv-dock-gap);
+  }
+
+  .hero-kv:not(.tablet-home) .tool-slot,
+  .hero-kv:not(.tablet-home) .dock-action {
+    width: var(--kv-dock-icon);
+    height: var(--kv-dock-icon);
+  }
+}
+
+/* Narrower mid band — still keep title ≥50px and widgets content-sized */
+@media (min-width: 1025px) and (max-width: 1200px) {
+  .hero-kv:not(.tablet-home) {
+    --kv-edge: clamp(28px, 3vw, 48px);
+    --kv-col-left: clamp(230px, 22vw, 260px);
+    --kv-col-right: clamp(230px, 22.5vw, 270px);
+    --kv-lane-gap: clamp(20px, 1.6vw, 24px);
+    --kv-brand-title: clamp(50px, 5.2vw, 64px);
+    --kv-folder: clamp(104px, 10.5vw, 124px);
+    --kv-dock-icon: clamp(50px, 5.2vw, 60px);
+  }
+}
+
+/* Short height: tighten gutters/gaps first — keep widget content mins */
+@media (min-width: 1025px) and (max-width: 1440px) and (max-height: 820px) {
+  .hero-kv:not(.tablet-home) {
+    --kv-stack-top: clamp(48px, 8dvh, 72px);
+    --kv-stack-gap: 8px;
+    --kv-side-gap: clamp(16px, 2.4dvh, 28px);
+    --kv-dock-h: clamp(76px, 9dvh, 88px);
+    --kv-dock-icon: clamp(52px, 5.8dvh, 60px);
+    --kv-dock-bottom: 12px;
+    --kv-brand-title: clamp(50px, min(5.4vw, 8dvh), 68px);
+  }
+}
+

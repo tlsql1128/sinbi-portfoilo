@@ -56,6 +56,20 @@
   color: var(--touch-ink);
 }
 
+.touch-status__leading {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.touch-status__date {
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.88;
+  letter-spacing: -0.01em;
+}
+
 .touch-status__glyphs {
   display: flex;
   align-items: center;

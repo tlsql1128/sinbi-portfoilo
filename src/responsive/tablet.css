@@ -1,217 +1,767 @@
+/* Tablet home only (768–1024). PC / mobile unchanged. */
+
 .tablet-home {
   position: relative;
-  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  color: var(--touch-ink);
+  width: 100%;
+  height: 100dvh;
+  min-height: 100dvh;
   overflow: hidden;
-  padding:
-    max(10px, env(safe-area-inset-top))
-    28px
-    0;
   box-sizing: border-box;
+  --tablet-gap: clamp(12px, 2vw, 16px);
+  --tablet-pad-x: clamp(28px, 4.5vw, 40px);
+  /* ~800px: widget tile ≈300×142, calendar ≈300×300 (2×2 tiles) */
+  --tablet-widget-w: clamp(240px, 38vw, 300px);
+  --tablet-row: clamp(118px, 17.5vw, 142px);
+  --tablet-cal-h: calc(var(--tablet-row) * 2 + var(--tablet-gap));
+  /* iPadOS-style home apps (mo-project / mo-about), larger than dock */
+  --tablet-folder: clamp(80px, 11vw, 96px);
+  --tablet-content-max: calc(var(--tablet-widget-w) * 2 + var(--tablet-gap));
+  --kv-glass-fill: rgba(255, 255, 255, 0.26);
+  --kv-glass-blur: blur(12px) saturate(100%);
+  --kv-glass-border: rgba(255, 255, 255, 0.52);
+  --kv-glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 8px 24px rgba(40, 36, 34, 0.06);
 }
 
-.tablet-home__bg {
+.tablet-home .kv-wallpaper {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background:
-    radial-gradient(90% 70% at 50% 0%, var(--widget-accent-soft), transparent 50%),
-    linear-gradient(160deg, #f8f3ef 0%, #efe6e0 55%, #e7d8d2 100%);
+  overflow: hidden;
+  pointer-events: none;
 }
 
-.tablet-home > *:not(.tablet-home__bg) {
-  position: relative;
-  z-index: 1;
+/*
+  Flow (ribbon) = KvBackgroundNew landscape stage (1920×970), not a <video>.
+  Portrait: rotate stage only 90° + size so cover fills the viewport (no beige bars).
+  Landscape: keep upright, scale to cover.
+*/
+.tablet-home[data-wallpaper='ribbon'] .kv-new__frame {
+  overflow: hidden;
 }
 
-.tablet-home__scroll {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: auto;
-  padding: 8px 0 calc(110px + env(safe-area-inset-bottom));
+@media (orientation: portrait) {
+  .tablet-home[data-wallpaper='ribbon'] .kv-new__stage {
+    left: 50%;
+    top: 50%;
+    /* Pre-rotate size: after rotate(90deg), width → visual height, height → visual width */
+    width: max(100dvh, calc(100dvw * 1920 / 970));
+    height: auto;
+    max-width: none;
+    aspect-ratio: 1920 / 970;
+    transform: translate(-50%, -50%) rotate(90deg);
+    transform-origin: center center;
+  }
 }
 
-.tablet-home__brand {
-  margin: 12px 0 14px;
-  text-align: center;
-  font-family: 'MaruBuri', 'Pretendard', sans-serif;
-  font-size: clamp(36px, 5vw, 48px);
-  font-weight: 600;
-  letter-spacing: 0.1em;
+@media (orientation: landscape) {
+  .tablet-home[data-wallpaper='ribbon'] .kv-new__stage {
+    left: 50%;
+    top: 50%;
+    width: max(100%, calc(100dvh * 1920 / 970));
+    height: auto;
+    max-width: none;
+    aspect-ratio: 1920 / 970;
+    transform: translate(-50%, -50%);
+    transform-origin: center center;
+  }
 }
 
-.tablet-widgets {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 22px;
+.tablet-home__gesture {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
-.tablet-widget {
-  min-height: 140px;
-  padding: 18px;
-  border-radius: 24px;
-  background: var(--touch-surface);
+.tablet-home.is-theme-mode .tablet-home__gesture {
+  z-index: 3;
+  cursor: grab;
+}
+
+.tablet-home.is-theme-mode .tablet-home__ui,
+.tablet-home.is-theme-mode .tool-dock,
+.tablet-home.is-theme-mode .tablet-home__status {
+  pointer-events: none;
+}
+
+.tablet-home.is-theme-mode .tablet-theme-mode {
+  pointer-events: auto;
+}
+
+/* Theme mode chrome */
+.tablet-theme-mode {
+  position: absolute;
+  left: 50%;
+  bottom: max(24px, calc(14px + env(safe-area-inset-bottom, 0px)));
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(360px, calc(100vw - 48px));
+  padding: 14px 18px 16px;
+  transform: translateX(-50%);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.42);
   border: 1px solid rgba(255, 255, 255, 0.55);
-  box-shadow: 0 10px 28px rgba(80, 55, 45, 0.07);
-  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 28px rgba(40, 36, 34, 0.1);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  box-sizing: border-box;
+  animation: tablet-theme-mode-in 220ms ease;
 }
 
-.tablet-widget--player {
-  grid-column: 1 / -1;
-  min-height: 110px;
-}
-
-.tablet-widget__eyebrow {
+.tablet-theme-mode__hint {
   margin: 0;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--widget-accent);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: rgba(74, 52, 56, 0.72);
+  text-align: center;
 }
 
-.tablet-widget__big {
-  margin: 12px 0 0;
-  font-size: 42px;
-  font-weight: 700;
-  line-height: 1;
+.tablet-theme-mode__name {
+  margin: 0;
+  font-family: 'MaruBuri', serif;
+  font-size: clamp(22px, 3.2vw, 28px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: #5a4044;
+  text-align: center;
 }
 
-.tablet-widget__title {
-  margin: 8px 0 0;
-  font-size: 22px;
-  font-weight: 650;
+.tablet-theme-mode__dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 2px 0 4px;
 }
 
-.tablet-widget__sub {
-  margin: 6px 0 0;
-  font-size: 13px;
-  color: var(--touch-muted);
+.tablet-theme-mode__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(90, 64, 68, 0.28);
+  transition: transform 180ms ease, background-color 180ms ease;
 }
 
-.tablet-widget ul {
-  margin: 12px 0 0;
-  padding-left: 18px;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--touch-muted);
+.tablet-theme-mode__dot.is-on {
+  background: var(--widget-accent, #a36aab);
+  transform: scale(1.2);
 }
 
-.tablet-player {
+.tablet-theme-mode__done {
+  margin-top: 2px;
+}
+
+@keyframes tablet-theme-mode-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+/* DEV-only theme / coach control */
+.tablet-theme-dev {
+  position: fixed;
+  right: 16px;
+  bottom: 110px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: rgba(30, 24, 28, 0.72);
+  color: #fff;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 12px;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.tablet-theme-dev__row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-top: 4px;
-}
-
-.tablet-player button {
-  min-height: 42px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--project-accent-soft);
-  color: var(--project-accent-text);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.tablet-apps {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 22px 12px;
-  justify-items: center;
-  padding: 8px 8px 20px;
-}
-
-.tablet-app {
-  width: 100%;
-  max-width: 88px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   gap: 8px;
+  min-width: 108px;
+}
+
+.tablet-theme-dev__row button,
+.tablet-theme-dev__coach {
+  appearance: none;
   border: 0;
-  background: transparent;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.16);
+  color: inherit;
+  font: inherit;
+  padding: 4px 8px;
   cursor: pointer;
 }
 
-.tablet-app img {
-  width: 62px;
-  height: 62px;
-  object-fit: contain;
-  border-radius: 16px;
-  box-shadow: 0 8px 20px rgba(70, 50, 45, 0.12);
+.tablet-theme-dev__coach {
+  width: 100%;
 }
 
-.tablet-app span {
-  font-size: 12px;
-  text-align: center;
+@media (prefers-reduced-motion: reduce) {
+  .tablet-theme-mode {
+    animation: none;
+  }
 }
 
-.tablet-dock {
-  position: absolute;
-  left: 50%;
-  bottom: max(14px, env(safe-area-inset-bottom));
-  z-index: 5;
-  transform: translateX(-50%);
+.tablet-home__status {
+  position: relative;
+  z-index: 4;
+  flex: 0 0 auto;
+  padding:
+    max(8px, env(safe-area-inset-top, 0px))
+    var(--tablet-pad-x)
+    0;
+  pointer-events: none;
+}
+
+.tablet-home__status .touch-status {
+  color: #5c3f42;
+}
+
+/* —— Grid shell: iPad-like, top-weighted, no stretch fill —— */
+
+.tablet-home__ui {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: min(100%, calc(var(--tablet-content-max) + var(--tablet-pad-x) * 2));
+  margin-inline: auto;
+  display: grid;
+  /* 4 equal tracks; a 2-col span ≈ --tablet-widget-w when content-max binds */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  box-sizing: border-box;
+  padding:
+    clamp(28px, 5vh, 56px)
+    var(--tablet-pad-x)
+    calc(108px + env(safe-area-inset-bottom, 0px));
+  column-gap: var(--tablet-gap);
+  row-gap: var(--tablet-gap);
+  justify-content: center;
+  align-content: start;
+  pointer-events: none;
+}
+
+.tablet-home__ui .kv-calendar,
+.tablet-home__ui .kv-weather,
+.tablet-home__ui .kv-memo,
+.tablet-home__ui .kv-snapshot-wrap,
+.tablet-home__ui .kv-file {
+  pointer-events: auto;
+}
+
+.tablet-home .kv-widget-stack,
+.tablet-home .kv-side,
+.tablet-home .kv-files {
+  display: contents;
+}
+
+.tablet-home .kv-widget-stack,
+.tablet-home .kv-side,
+.tablet-home .kv-snapshot-wrap,
+.tablet-home .kv-files {
+  position: relative !important;
+  inset: auto !important;
+  top: auto !important;
+  right: auto !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+.tablet-home[data-wallpaper] .kv-files,
+.tablet-home[data-wallpaper='classic'] .kv-files,
+.tablet-home[data-wallpaper='flower'] .kv-files,
+.tablet-home[data-wallpaper='ribbon'] .kv-files,
+.tablet-home[data-wallpaper='motion'] .kv-files {
+  margin-top: 0 !important;
+}
+
+/* 4-col areas (portrait + landscape share names) */
+.tablet-home .kv-calendar {
+  grid-area: calendar;
+  width: 100%;
+  height: var(--tablet-cal-h);
+  max-height: var(--tablet-cal-h);
+  min-height: 0;
+  align-self: stretch;
+  justify-self: stretch;
   display: flex;
-  align-items: flex-end;
-  gap: 18px;
-  padding: 14px 22px 12px;
-  border-radius: 32px;
-  background: rgba(255, 252, 249, 0.76);
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 14px 40px rgba(70, 50, 45, 0.12);
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: clamp(10px, 1.4vh, 14px);
 }
 
-.tablet-dock button {
-  min-width: 64px;
+.tablet-home .kv-weather {
+  grid-area: weather;
+  width: 100%;
+  height: var(--tablet-row);
+  max-height: var(--tablet-row);
+  min-height: 0;
+  align-self: stretch;
+  box-sizing: border-box;
+  padding: clamp(8px, 1.2vh, 12px) clamp(10px, 1.4vw, 14px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.tablet-home .kv-memo {
+  grid-area: memo;
+  width: 100%;
+  height: var(--tablet-row) !important;
+  max-height: var(--tablet-row);
+  min-height: 0 !important;
+  align-self: stretch;
+  box-sizing: border-box;
+  padding: clamp(8px, 1.2vh, 12px) clamp(10px, 1.4vw, 14px);
+  display: flex;
+  flex-direction: column;
+}
+
+.tablet-home .kv-snapshot-wrap,
+.tablet-home .kv-snapshot-wrap:has(.kv-player),
+.tablet-home .kv-snapshot-wrap--mini {
+  grid-area: player;
+  width: 100% !important;
+  max-width: none !important;
+  height: var(--tablet-row);
+  align-self: center;
+  justify-self: stretch;
+}
+
+.tablet-home .kv-file--projects {
+  grid-area: projects;
+}
+
+.tablet-home .kv-file--about {
+  grid-area: about;
+}
+
+.tablet-home .kv-file {
+  width: 100%;
+  height: var(--tablet-row);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
+  justify-content: center;
+  gap: 11px;
+  align-self: center;
+  justify-self: center;
+  --folder-icon-size: var(--tablet-folder);
 }
 
-.tablet-dock img {
-  width: 58px;
-  height: 58px;
-  object-fit: contain;
-  border-radius: 14px;
+.tablet-home .kv-file--app .kv-file__icon {
+  width: var(--tablet-folder);
+  height: var(--tablet-folder);
+  border-radius: 22%;
+  overflow: hidden;
+  flex: 0 0 auto;
 }
 
-.tablet-dock span {
-  font-size: 11px;
+.tablet-home .kv-file--app .kv-file__icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  filter: drop-shadow(0 8px 14px rgba(40, 32, 48, 0.22));
 }
 
-.tablet-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 20;
+.tablet-home .kv-file__label {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  text-align: center;
+  color: #4a3034;
+  text-shadow:
+    0 1px 2px rgba(255, 255, 255, 0.55),
+    0 0 10px rgba(255, 255, 255, 0.35);
+}
+
+.tablet-home[data-wallpaper='motion'] .kv-file__label {
+  color: #3f2c38;
+  text-shadow:
+    0 1px 2px rgba(255, 255, 255, 0.65),
+    0 0 12px rgba(255, 250, 255, 0.45);
+}
+
+.tablet-home[data-wallpaper='classic'] .kv-file__label {
+  color: #4a3830;
+  text-shadow:
+    0 1px 2px rgba(255, 252, 245, 0.7),
+    0 0 10px rgba(255, 250, 240, 0.4);
+}
+
+.tablet-home[data-wallpaper='flower'] .kv-file__label {
+  color: #453038;
+  text-shadow:
+    0 1px 2px rgba(255, 255, 255, 0.6),
+    0 0 10px rgba(255, 245, 250, 0.4);
+}
+
+/* —— Widget internals —— */
+
+.tablet-home .kv-calendar__header {
+  margin-bottom: clamp(4px, 0.8vh, 8px);
+  flex: 0 0 auto;
+}
+
+.tablet-home .kv-calendar__title {
+  font-size: clamp(13px, 1.7vw, 15px);
+}
+
+.tablet-home .kv-calendar__weekdays {
+  width: 100%;
+  flex: 0 0 auto;
+  gap: 0;
+}
+
+.tablet-home .kv-calendar__grid {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-content: space-evenly;
+  gap: 0;
+}
+
+.tablet-home .kv-calendar__weekday,
+.tablet-home .kv-calendar__day {
+  min-height: 0;
+  height: auto;
+  padding: clamp(1px, 0.35vh, 4px) 0;
+  font-size: clamp(10px, 1.3vw, 12px);
+  line-height: 1.1;
+}
+
+.tablet-home .kv-calendar__day.is-today,
+.tablet-home .kv-calendar__day:not(.is-outside):not(.is-today):hover {
+  width: clamp(20px, 2.6vw, 26px);
+  height: clamp(20px, 2.6vw, 26px);
+  margin: 1px auto;
+}
+
+.tablet-home .kv-weather__temp {
+  font-size: clamp(22px, 3.4vw, 28px);
+}
+
+.tablet-home .kv-weather__place,
+.tablet-home .kv-weather__range,
+.tablet-home .kv-weather__status {
+  font-size: clamp(10px, 1.2vw, 11px);
+}
+
+.tablet-home .kv-weather__status {
+  margin-top: 0;
+}
+
+.tablet-home .kv-weather__hour {
+  font-size: 9px;
+  gap: 2px;
+}
+
+.tablet-home .kv-memo__header {
+  margin-bottom: clamp(4px, 0.8vh, 8px);
+  flex: 0 0 auto;
+}
+
+.tablet-home .kv-memo__title,
+.tablet-home .kv-memo__add {
+  font-size: clamp(14px, 1.8vw, 16px);
+}
+
+.tablet-home .kv-memo__list {
+  gap: clamp(4px, 0.7vh, 6px);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tablet-home .kv-memo__item {
+  font-size: clamp(11px, 1.4vw, 12px);
+  gap: 8px;
+}
+
+.tablet-home .kv-memo__check {
+  width: 14px;
+  height: 14px;
+}
+
+/*
+  Music widget: one Wave-style full layout on every tablet theme.
+  Theme may only tint colors (ProjectTheme / glass vars) — not structure.
+*/
+.tablet-home .kv-player {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+  aspect-ratio: auto;
+  padding: 6px 10px;
   display: grid;
-  place-items: center;
-  padding: 28px;
-  background: rgba(40, 28, 26, 0.28);
-  animation: touch-fade 280ms ease;
+  grid-template-columns: clamp(72px, 11vw, 96px) minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 3px;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
-@media (max-width: 900px) {
-  .tablet-apps {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+.tablet-home .kv-player__art {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  align-self: center;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.tablet-home .kv-player__art-btn {
+  width: 100%;
+  height: 100%;
+  max-height: calc(var(--tablet-row) - 12px);
+  aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.tablet-home .kv-player__art img {
+  width: 100%;
+  height: 100%;
+  max-height: calc(var(--tablet-row) - 12px);
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.tablet-home .kv-player__copy,
+.tablet-home .kv-player__track,
+.tablet-home .kv-player__times,
+.tablet-home .kv-player__controls {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.tablet-home .kv-player__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.tablet-home .kv-player__titles {
+  min-width: 0;
+  width: 100%;
+}
+
+.tablet-home .kv-player__title {
+  font-size: clamp(13px, 1.6vw, 15px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tablet-home .kv-player__kind,
+.tablet-home .kv-player__count {
+  font-size: clamp(9px, 1.15vw, 10px);
+}
+
+.tablet-home .kv-player__times {
+  display: none;
+}
+
+.tablet-home .kv-player__track {
+  width: 100%;
+  margin: 1px 0 0;
+}
+
+.tablet-home .kv-player__controls {
+  justify-content: flex-start;
+  gap: 10px;
+  height: 32px;
+}
+
+.tablet-home .kv-player__controls button {
+  width: 32px;
+  height: 32px;
+}
+
+.tablet-home .kv-player__controls .kv-player__play {
+  width: 36px;
+  height: 36px;
+}
+
+/* —— Dock —— */
+
+.tablet-home .tool-dock {
+  bottom: max(14px, calc(10px + env(safe-area-inset-bottom, 0px)));
+  max-width: calc(100vw - 40px);
+  height: auto;
+  min-height: clamp(68px, 9vw, 84px);
+  padding: 10px clamp(12px, 2vw, 18px);
+  z-index: 30;
+}
+
+.tablet-home .dock-tools,
+.tablet-home .dock-actions {
+  gap: clamp(8px, 1.2vw, 12px);
+}
+
+.tablet-home .tool-slot,
+.tablet-home .dock-action {
+  width: clamp(40px, 5.6vw, 52px);
+  height: clamp(40px, 5.6vw, 52px);
+}
+
+.tablet-home .tool-slot img,
+.tablet-home .dock-action img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.tablet-home.is-app-open .tool-dock {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Coach spotlight shows the live dock; only block interaction */
+.tablet-home.is-coach-open .tool-dock {
+  opacity: 1;
+  pointer-events: none;
+}
+
+.tablet-home.is-coach-open .tablet-home__ui {
+  pointer-events: none;
+}
+
+.tablet-home .dock-tip {
+  display: none;
+}
+
+.tablet-home .projects-window__frame {
+  width: min(960px, calc(100vw - 32px));
+  height: min(780px, calc(100dvh - 32px));
+}
+
+.tablet-home .tool-modal__window {
+  width: min(520px, calc(100vw - 40px));
+  max-height: min(78dvh, 680px);
+}
+
+.tablet-home .tool-modal__window--gallery {
+  width: min(880px, calc(100vw - 32px));
+  height: min(720px, calc(100dvh - 36px));
+}
+
+/* =========================================================
+   Portrait — 4 columns, no title
+   [ calendar | calendar | weather | weather ]
+   [ calendar | calendar | memo    | memo    ]
+   [ player   | player   | projects| about   ]
+   ========================================================= */
+
+@media (orientation: portrait) {
+  .tablet-home__ui {
+    grid-template-rows: var(--tablet-row) var(--tablet-row) var(--tablet-row);
+    grid-template-areas:
+      'calendar calendar weather weather'
+      'calendar calendar memo memo'
+      'player player projects about';
+  }
+}
+
+/* =========================================================
+   Landscape — same tile logic, wider canvas, no title
+   ========================================================= */
+
+@media (orientation: landscape) {
+  .tablet-home {
+    --tablet-widget-w: clamp(180px, 22vw, 260px);
+    --tablet-row: clamp(100px, 22vh, 130px);
+    --tablet-folder: clamp(80px, 12vh, 96px);
   }
 
-  .tablet-widgets {
-    grid-template-columns: 1fr 1fr;
+  .tablet-home__ui {
+    max-width: min(920px, calc(100% - 24px));
+    grid-template-rows: var(--tablet-row) var(--tablet-row) var(--tablet-row);
+    grid-template-areas:
+      'calendar calendar weather weather'
+      'calendar calendar memo memo'
+      'player player projects about';
+    padding-top: clamp(16px, 4vh, 36px);
+    align-content: center;
   }
 
-  .tablet-widget--today {
-    grid-column: 1 / -1;
+  .tablet-home .kv-calendar {
+    height: var(--tablet-cal-h);
+    max-height: var(--tablet-cal-h);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 640px) {
+  .tablet-home {
+    --tablet-row: clamp(88px, 20vh, 112px);
+    --tablet-folder: clamp(76px, 14vh, 90px);
+  }
+
+  .tablet-home__ui {
+    overflow: auto;
+    align-content: start;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (orientation: portrait) and (max-height: 780px) {
+  .tablet-home {
+    --tablet-row: clamp(108px, 14.5vh, 128px);
+    --tablet-folder: clamp(80px, 10.5vw, 92px);
+  }
+
+  .tablet-home__ui {
+    padding-top: clamp(16px, 3vh, 28px);
+  }
+}
+
+@media (orientation: portrait) and (max-height: 700px) {
+  .tablet-home__ui {
+    overflow: auto;
+    align-content: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tablet-home .tool-slot,
+  .tablet-home .dock-action,
+  .tablet-home .kv-file {
+    transition: none;
   }
 }

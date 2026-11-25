@@ -149,11 +149,10 @@
   transform: translateY(-3px) scale(0.98);
 }
 
-@media (max-width: 1280px) {
-  .kv-side {
-    width: clamp(240px, calc(50vw - 430px), 300px);
-  }
-}
+/*
+  Mid-width rail sizing lives in HeroKV.css (1025–1440px only).
+  Avoid a hard min-width:240 jump that crowds the brand lane around ~1050px.
+*/
 
 @media (max-width: 1024px) {
   .kv-side {
@@ -161,13 +160,13 @@
   }
 }
 
-@media (max-width: 1040px) {
-  .kv-side {
+/* Desktop (≥1025) keeps PC rail; abrupt jump only on ≤1024 shells. */
+@media (max-width: 1024px) {
+  .hero-kv:not(.tablet-home) .kv-side {
     right: 36px;
     left: auto;
     width: min(220px, calc(50vw - 250px));
   }
-
 }
 
 @media (max-width: 640px) {

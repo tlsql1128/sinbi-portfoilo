@@ -44,6 +44,15 @@ interface LeftRailProps {
   onOpenAbout: () => void
   onOpenProject: (id: string) => void
   wallpaperId: WallpaperId
+  /** Tablet-only: fixed home-app icons (ignores theme folders). PC omits this. */
+  homeApps?: {
+    projectsSrc: string
+    aboutSrc: string
+    projectsLabel?: string
+    aboutLabel?: string
+  }
+  /** Tablet-only: same full music-widget layout on every theme. */
+  playerForceFull?: boolean
 }
 
 function ProjectSnapshot({ onOpenProject }: Pick<LeftRailProps, 'onOpenProject'>) {
@@ -155,8 +164,15 @@ export default function LeftRail({
   onOpenAbout,
   onOpenProject,
   wallpaperId,
+  homeApps,
+  playerForceFull = false,
 }: LeftRailProps) {
   const folders = folderIconsForWallpaper(wallpaperId)
+  const projectsSrc = homeApps?.projectsSrc ?? folders.projects
+  const aboutSrc = homeApps?.aboutSrc ?? folders.about
+  const projectsLabel = homeApps?.projectsLabel ?? 'PROJECTS'
+  const aboutLabel = homeApps?.aboutLabel ?? 'ABOUT ME'
+  const asApp = Boolean(homeApps)
 
   return (
     <aside className="kv-side" aria-label="선택된 작업">
@@ -165,23 +181,32 @@ export default function LeftRail({
           projects={showcase}
           onOpenProject={onOpenProject}
           wallpaperId={wallpaperId}
+          forceFull={playerForceFull}
         />
       ) : (
         <ProjectSnapshot onOpenProject={onOpenProject} />
       )}
 
-      <div className="kv-files">
-        <button type="button" className="kv-file kv-file--projects" onClick={onOpenProjects}>
+      <div className={`kv-files${asApp ? ' kv-files--apps' : ''}`}>
+        <button
+          type="button"
+          className={`kv-file kv-file--projects${asApp ? ' kv-file--app' : ''}`}
+          onClick={onOpenProjects}
+        >
           <span className="kv-file__icon">
-            <img src={folders.projects} alt="" draggable={false} />
+            <img src={projectsSrc} alt="" draggable={false} />
           </span>
-          <span className="kv-file__label">PROJECTS</span>
+          <span className="kv-file__label">{projectsLabel}</span>
         </button>
-        <button type="button" className="kv-file kv-file--about" onClick={onOpenAbout}>
+        <button
+          type="button"
+          className={`kv-file kv-file--about${asApp ? ' kv-file--app' : ''}`}
+          onClick={onOpenAbout}
+        >
           <span className="kv-file__icon">
-            <img src={folders.about} alt="" draggable={false} />
+            <img src={aboutSrc} alt="" draggable={false} />
           </span>
-          <span className="kv-file__label">ABOUT ME</span>
+          <span className="kv-file__label">{aboutLabel}</span>
         </button>
       </div>
     </aside>

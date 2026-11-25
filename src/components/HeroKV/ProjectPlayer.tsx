@@ -10,6 +10,8 @@ interface ProjectPlayerProps {
   projects: Project[]
   onOpenProject: (id: string) => void
   wallpaperId: WallpaperId
+  /** Tablet: always use Wave-style full player. PC omits (theme-based mini). */
+  forceFull?: boolean
 }
 
 function kindLabel(category: Project['category']) {
@@ -27,8 +29,13 @@ function isMiniPlayer(id: WallpaperId) {
   return id === 'classic' || id === 'flower'
 }
 
-export default function ProjectPlayer({ projects, onOpenProject, wallpaperId }: ProjectPlayerProps) {
-  const mini = isMiniPlayer(wallpaperId)
+export default function ProjectPlayer({
+  projects,
+  onOpenProject,
+  wallpaperId,
+  forceFull = false,
+}: ProjectPlayerProps) {
+  const mini = forceFull ? false : isMiniPlayer(wallpaperId)
   const [index, setIndex] = useState(0)
   const [playing, setPlaying] = useState(
     () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches && projects.length > 1,
