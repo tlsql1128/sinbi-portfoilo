@@ -837,6 +837,38 @@
 }
 
 /*
+  Projects list (tablet): FEATURED PROJECT card = image left (55%) | text right (45%).
+  Base CSS stacks it ≤980px and crops the image (cover); here the whole mockup is shown (contain).
+  Height grows with the text (min-height only) so the description is never clipped.
+*/
+.tablet-home .project-featured__card {
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  height: auto;
+  min-height: clamp(300px, 40vw, 380px);
+  align-items: stretch;
+}
+
+.tablet-home .project-featured__visual {
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+.tablet-home .project-featured__visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.tablet-home .project-featured__info {
+  min-width: 0;
+  align-self: center;
+  justify-content: center;
+  padding: 22px;
+}
+
+/*
   About Me (tablet): no sidebar, two-column profile.
   `.about-window .projects-window__sidebar { display: flex }` in AboutWindow.css beats the
   generic "hide sidebar ≤980px" rule, so the PC sidebar leaked into tablet. Remove it entirely
