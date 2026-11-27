@@ -20,9 +20,17 @@
   inset: 0;
   z-index: 80;
   background-color: #f4e6ea;
+  background-image: var(--intro-bg);
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
+}
+
+/* Mobile (≤767px) uses its own portrait intro background. */
+@media (max-width: 767px) {
+  .intro-overlay {
+    background-image: var(--intro-bg-mobile);
+  }
 }
 
 .intro-overlay.is-leaving {

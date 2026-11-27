@@ -814,6 +814,7 @@ export const projectRecords = [
     "id": "sentinel",
     "type": "site",
     "title": "Sentinel Aerospace",
+    "website": "https://sentinel-arosapce.vercel.app/",
     "desc": [
       "우주 산업의 미래를 선도",
       "항공우주 기업 웹사이트"

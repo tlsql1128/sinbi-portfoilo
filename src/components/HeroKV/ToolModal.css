@@ -123,6 +123,21 @@
   box-sizing: border-box;
 }
 
+/*
+  PC only (≥1025): larger gallery window. Scoped to the gallery modifier so other modals keep
+  their size. Height is capped so the window clears the menu bar and the dock (bottom 24px +
+  96px tall); the center sits 40px above true center for that reason. Same box for grid + detail.
+*/
+@media (min-width: 1025px) {
+  .tool-modal__window--gallery {
+    top: calc(50% - 40px);
+    width: min(1040px, calc(100vw - 80px));
+    height: min(80svh, calc(100svh - 190px));
+    max-width: calc(100vw - 48px);
+    max-height: calc(100svh - 190px);
+  }
+}
+
 .tool-modal__window--gallery .tool-modal__controls {
   margin: 0;
   flex: 0 0 auto;

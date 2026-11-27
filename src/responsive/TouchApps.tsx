@@ -10,6 +10,7 @@ import { dockActions } from '../data/dockActions'
 import {
   filterGalleryByProject,
   filterGalleryItems,
+  galleryItemLabel,
   galleryItems,
   type GalleryFilter,
   type GalleryProjectFilter,
@@ -427,7 +428,7 @@ function GalleryApp({ variant, onClose }: { variant: 'mobile' | 'tablet'; onClos
         {active.type === 'video' ? (
           <video src={active.src} controls playsInline poster={active.thumbnail || undefined} />
         ) : (
-          <img src={active.src} alt={active.title} />
+          <img src={active.src} alt={galleryItemLabel(active, activeIndex + 1)} />
         )}
         <div className="touch-gallery-viewer__nav">
           <button

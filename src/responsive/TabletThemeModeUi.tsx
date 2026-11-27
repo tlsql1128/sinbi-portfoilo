@@ -10,9 +10,9 @@ export const TABLET_THEME_LABELS: Record<WallpaperId, string> = {
   flower: 'Flower',
 }
 
-/** Map PC-stored Flow onto Wave for tablet session without writing prefs. */
+/** Map PC-stored Flow (unsupported on tablet) onto Flower in-session without writing prefs. */
 export function resolveTabletWallpaperId(id: WallpaperId): WallpaperId {
-  return id === 'ribbon' ? 'motion' : id
+  return id === 'ribbon' ? 'flower' : id
 }
 
 export function nextTabletWallpaper(id: WallpaperId): WallpaperId {

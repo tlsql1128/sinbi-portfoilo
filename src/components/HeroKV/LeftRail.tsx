@@ -50,6 +50,8 @@ interface LeftRailProps {
     aboutSrc: string
     projectsLabel?: string
     aboutLabel?: string
+    /** Hide the visible caption (the label stays as aria-label; layout space is kept by CSS). */
+    hideLabels?: boolean
   }
   /** Tablet-only: same full music-widget layout on every theme. */
   playerForceFull?: boolean
@@ -173,6 +175,7 @@ export default function LeftRail({
   const projectsLabel = homeApps?.projectsLabel ?? 'PROJECTS'
   const aboutLabel = homeApps?.aboutLabel ?? 'ABOUT ME'
   const asApp = Boolean(homeApps)
+  const hideLabels = Boolean(homeApps?.hideLabels)
 
   return (
     <aside className="kv-side" aria-label="선택된 작업">
@@ -192,21 +195,23 @@ export default function LeftRail({
           type="button"
           className={`kv-file kv-file--projects${asApp ? ' kv-file--app' : ''}`}
           onClick={onOpenProjects}
+          aria-label={hideLabels ? projectsLabel : undefined}
         >
           <span className="kv-file__icon">
             <img src={projectsSrc} alt="" draggable={false} />
           </span>
-          <span className="kv-file__label">{projectsLabel}</span>
+          <span className="kv-file__label">{hideLabels ? null : projectsLabel}</span>
         </button>
         <button
           type="button"
           className={`kv-file kv-file--about${asApp ? ' kv-file--app' : ''}`}
           onClick={onOpenAbout}
+          aria-label={hideLabels ? aboutLabel : undefined}
         >
           <span className="kv-file__icon">
             <img src={aboutSrc} alt="" draggable={false} />
           </span>
-          <span className="kv-file__label">{aboutLabel}</span>
+          <span className="kv-file__label">{hideLabels ? null : aboutLabel}</span>
         </button>
       </div>
     </aside>

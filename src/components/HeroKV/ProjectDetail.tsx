@@ -819,23 +819,36 @@ export default function ProjectDetailView({ project, previous, next, onBack, onO
           </div>
           {project.heroMockup ? (
             project.website ? (
-              <a
-                className="project-hero-mockup has-image is-live"
-                href={project.website}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Visit ${project.name} live website`}
-                style={{ '--mockup-mask': `url("${project.heroMockup}")` } as CSSProperties}
-              >
-                <img src={project.heroMockup} alt="" draggable={false} />
-                <span className="project-hero-mockup__cue" aria-hidden="true">
-                  <ArrowUpRight className="project-hero-mockup__cue-icon" />
-                </span>
-                <span className="project-hero-mockup__live">
+              <div className="project-hero-media">
+                <a
+                  className="project-hero-mockup has-image is-live"
+                  href={project.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Visit ${project.name} live website`}
+                  style={{ '--mockup-mask': `url("${project.heroMockup}")` } as CSSProperties}
+                >
+                  <img src={project.heroMockup} alt="" draggable={false} />
+                  <span className="project-hero-mockup__cue" aria-hidden="true">
+                    <ArrowUpRight className="project-hero-mockup__cue-icon" />
+                  </span>
+                  <span className="project-hero-mockup__live">
+                    VIEW LIVE SITE
+                    <ArrowUpRight />
+                  </span>
+                </a>
+                {/* Touch (tablet) only — hidden by default, see tablet.css. */}
+                <a
+                  className="project-hero-live-btn"
+                  href={project.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Visit ${project.name} live website`}
+                >
                   VIEW LIVE SITE
-                  <ArrowUpRight />
-                </span>
-              </a>
+                  <ArrowUpRight className="project-hero-live-btn__icon" />
+                </a>
+              </div>
             ) : (
               <div className="project-hero-mockup has-image">
                 <img src={project.heroMockup} alt={`${project.name} mockup`} draggable={false} />

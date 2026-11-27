@@ -2,8 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { dockActions, type DockActionId } from '../../data/dockActions'
 import { projectIdFromPath, type ProjectFilter } from '../../data/projects'
 import { tools } from '../../data/tools'
+import { openLocationGate } from '../../intro/locationGate'
+import { whenHomeReady } from '../../intro/whenHomeReady'
 import MenuBar from '../MenuBar/MenuBar'
 import CoachMarks from './CoachMarks'
+import { hasPcCoachDone, markPcCoachDone } from './pcCoach'
 import KvWallpaper from './KvWallpaper'
 import LeftRail from './LeftRail'
 import PortfolioType from './PortfolioType'
@@ -172,6 +175,25 @@ function HeroKVDesktop({ onChangeLanguage, onReplayIntro }: HeroKVProps) {
     }
   }, [projectsOpen, aboutOpen])
 
+  const closeGuide = useCallback(() => {
+    markPcCoachDone()
+    setGuideOpen(false)
+    openLocationGate()
+  }, [])
+
+  // First visit: coach marks start right after the intro, then the location prompt.
+  useEffect(() => {
+    if (isProjectDetail || hasPcCoachDone()) {
+      openLocationGate()
+      return
+    }
+    return whenHomeReady(
+      ['.menu-bar', '.kv-files', '.tool-dock'],
+      () => setGuideOpen(true),
+      { delay: 200, onTimeout: openLocationGate },
+    )
+  }, [isProjectDetail])
+
   const completeClose = useCallback(() => {
     openRef.current = null
     setOpen(null)
@@ -291,7 +313,7 @@ function HeroKVDesktop({ onChangeLanguage, onReplayIntro }: HeroKVProps) {
           onSelectAction={selectAction}
         />
       )}
-      {guideOpen ? <CoachMarks onClose={() => setGuideOpen(false)} /> : null}
+      {guideOpen ? <CoachMarks onClose={closeGuide} /> : null}
     </section>
   )
 }

@@ -188,6 +188,17 @@ function buildGalleryItems(): GalleryItem[] {
 
 export const galleryItems: GalleryItem[] = buildGalleryItems()
 
+/**
+ * Visitor-facing description for alt / aria-label. Never uses `item.title`, which falls back to
+ * the stored file name (e.g. "event-banner6") when no title is set in galleryItemMeta.
+ */
+export function galleryItemLabel(item: GalleryItem, position?: number) {
+  const kind = item.type === 'video' ? '영상' : '이미지'
+  return position && position > 0
+    ? `${item.projectName} 프로젝트 ${kind} ${position}`
+    : `${item.projectName} 프로젝트 ${kind}`
+}
+
 export function filterGalleryItems(items: GalleryItem[], filter: GalleryFilter) {
   if (filter === 'images') return items.filter((item) => item.type === 'image')
   if (filter === 'videos') return items.filter((item) => item.type === 'video')

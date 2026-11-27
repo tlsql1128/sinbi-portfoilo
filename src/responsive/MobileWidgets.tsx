@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Pause, Play, SkipBack, SkipForward } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { LocateFixed, Pause, Play, SkipBack, SkipForward } from 'lucide-react'
 import { projects } from '../data/projects'
+import { useLocationGate } from '../intro/locationGate'
 import {
   describeWeather,
   fetchWeather,
@@ -197,79 +198,144 @@ export function MobileTodoWidget() {
   )
 }
 
-type WeatherStatus = 'loading' | 'ready' | 'denied' | 'error'
+type WeatherStatus = 'loading' | 'ready' | 'error'
+type WeatherCoords = { latitude: number; longitude: number }
+type WeatherSource = 'default' | 'device'
 
+/** Shown until the user explicitly asks for their current location. */
+const DEFAULT_WEATHER_COORDS: WeatherCoords = { latitude: 37.5665, longitude: 126.978 }
+const DEFAULT_WEATHER_PLACE = '서울'
+/**
+ * Mobile weather: default region on load (no permission prompt while intro / coach run).
+ * Geolocation is requested once after the coach marks finish (see locationGate),
+ * and again whenever the user taps the locate button.
+ */
 export function MobileWeatherWidget() {
   const [status, setStatus] = useState<WeatherStatus>('loading')
   const [weather, setWeather] = useState<WeatherSnapshot | null>(null)
+  const [coords, setCoords] = useState<WeatherCoords>(DEFAULT_WEATHER_COORDS)
+  const [source, setSource] = useState<WeatherSource>('default')
+  const [locating, setLocating] = useState(false)
+  const [locateFailed, setLocateFailed] = useState(false)
 
-  useEffect(() => {
+  const applyDeviceCoords = useCallback((position: GeolocationPosition) => {
+    setCoords({
+      latitude: position.coords.latitude,
+      longitude: position.coords.longitude,
+    })
+    setSource('device')
+    setLocateFailed(false)
+    setLocating(false)
+  }, [])
+
+  const requestLocation = useCallback(() => {
+    if (locating) return
     if (!navigator.geolocation) {
-      setStatus('denied')
+      setLocateFailed(true)
       return
     }
+    setLocating(true)
+    setLocateFailed(false)
+    try {
+      navigator.geolocation.getCurrentPosition(
+        applyDeviceCoords,
+        () => {
+          // Denied / timeout / unavailable: keep the default region, app keeps working.
+          setLocating(false)
+          setLocateFailed(true)
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 10 * 60 * 1000 },
+      )
+    } catch {
+      setLocating(false)
+      setLocateFailed(true)
+    }
+  }, [locating, applyDeviceCoords])
 
+  // Intro → coach marks → location prompt: ask once, only after the coach is done.
+  const locationAllowed = useLocationGate()
+  const askedRef = useRef(false)
+  useEffect(() => {
+    if (!locationAllowed || askedRef.current) return
+    askedRef.current = true
+    requestLocation()
+  }, [locationAllowed, requestLocation])
+
+  // Weather fetch + hourly refresh for whichever coordinates are active.
+  useEffect(() => {
     let cancelled = false
     let timer = 0
     let fetching = false
-    let coords: { latitude: number; longitude: number } | null = null
     let offsetSeconds = 0
     let loadedHour = ''
 
     const load = async () => {
-      if (!coords || fetching) return
+      if (fetching) return
       fetching = true
       try {
         const next = await fetchWeather(coords.latitude, coords.longitude)
         if (cancelled) return
         offsetSeconds = next.utcOffsetSeconds
         loadedHour = locationHourKey(offsetSeconds)
-        setWeather(next)
+        setWeather(source === 'default' ? { ...next, place: DEFAULT_WEATHER_PLACE } : next)
         setStatus('ready')
       } catch {
-        if (!cancelled && !loadedHour) setStatus('error')
+        if (!cancelled && !loadedHour) {
+          if (source === 'device') {
+            // Device lookup failed: fall back to the default region.
+            setCoords(DEFAULT_WEATHER_COORDS)
+            setSource('default')
+            setLocateFailed(true)
+          } else {
+            setStatus('error')
+          }
+        }
       } finally {
         fetching = false
       }
     }
 
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        if (cancelled) return
-        coords = {
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-        }
-        void load()
-        timer = window.setInterval(() => {
-          if (!loadedHour) return
-          if (locationHourKey(offsetSeconds) === loadedHour) return
-          void load()
-        }, 60_000)
-      },
-      () => {
-        if (!cancelled) setStatus('denied')
-      },
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 10 * 60 * 1000 },
-    )
+    void load()
+    timer = window.setInterval(() => {
+      if (!loadedHour) return
+      if (locationHourKey(offsetSeconds) === loadedHour) return
+      void load()
+    }, 60_000)
 
     return () => {
       cancelled = true
       window.clearInterval(timer)
     }
-  }, [])
+  }, [coords, source])
+
+  const locateButton = (
+    <button
+      type="button"
+      className={`mw-weather__locate${source === 'device' ? ' is-on' : ''}${locateFailed ? ' is-failed' : ''}`}
+      aria-label={
+        locateFailed
+          ? '현재 위치를 가져오지 못했어요. 다시 시도'
+          : source === 'device'
+            ? '현재 위치 날씨 표시 중'
+            : '현재 위치 날씨 보기'
+      }
+      aria-busy={locating}
+      disabled={locating}
+      onClick={requestLocation}
+    >
+      <LocateFixed size={14} strokeWidth={2} aria-hidden="true" />
+    </button>
+  )
 
   if (status !== 'ready' || !weather) {
-    const message =
-      status === 'denied'
-        ? '위치 권한 필요'
-        : status === 'error'
-          ? '불러오기 실패'
-          : '확인 중…'
+    const message = status === 'error' ? '불러오기 실패' : '확인 중…'
 
     return (
       <article className="mw-card mw-weather is-idle" aria-label="날씨">
-        <p className="mw-card__label">WEATHER</p>
+        <header className="mw-weather__head">
+          <p className="mw-card__label">WEATHER</p>
+          {locateButton}
+        </header>
         <p className="mw-weather__message">{message}</p>
       </article>
     )
@@ -279,7 +345,10 @@ export function MobileWeatherWidget() {
 
   return (
     <article className="mw-card mw-weather" aria-label="날씨">
-      <p className="mw-card__label">{weather.place || 'WEATHER'}</p>
+      <header className="mw-weather__head">
+        <p className="mw-card__label">{weather.place || 'WEATHER'}</p>
+        {locateButton}
+      </header>
       <div className="mw-weather__body">
         <div className="mw-weather__main">
           <WeatherGlyph kind={current.kind} />

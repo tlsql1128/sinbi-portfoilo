@@ -9,6 +9,8 @@ import {
   MobileTodoWidget,
   MobileWeatherWidget,
 } from './MobileWidgets'
+import { openLocationGate } from '../intro/locationGate'
+import { whenHomeReady } from '../intro/whenHomeReady'
 import MobileApps from './mobileApps/MobileApps'
 import MobileCoachMarks from './MobileCoachMarks'
 import MobileThemeDevControl from './MobileThemeDevControl'
@@ -73,12 +75,22 @@ export default function MobileHome({ onChangeLanguage: _onChangeLanguage }: Mobi
     onArmedChange: setGestureArmed,
   })
 
+  /*
+    First-visit coach: independent of weather / geolocation.
+    Opens once the home is really on screen (intro overlay gone, tab visible,
+    dock icons laid out). Completion is stored only by MobileCoachMarks.finish.
+  */
   useEffect(() => {
+    // Intro → coach → location prompt. No coach to show → location may start now.
+    if (hasMobileCoachDone()) {
+      openLocationGate()
+      return
+    }
     if (app !== 'home') return
-    if (hasMobileCoachDone()) return
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const timer = window.setTimeout(() => setCoachOpen(true), reduce ? 120 : 720)
-    return () => window.clearTimeout(timer)
+    return whenHomeReady(['.ios-dock [data-dock="phone"]'], () => setCoachOpen(true), {
+      delay: 120,
+      onTimeout: openLocationGate,
+    })
   }, [app])
 
   const open = (next: TouchAppId) => {
@@ -138,7 +150,12 @@ export default function MobileHome({ onChangeLanguage: _onChangeLanguage }: Mobi
         onReplayCoach={replayCoach}
       />
 
-      {coachOpen ? <MobileCoachMarks onClose={() => setCoachOpen(false)} /> : null}
+      {coachOpen ? <MobileCoachMarks
+          onClose={() => {
+            setCoachOpen(false)
+            openLocationGate()
+          }}
+        /> : null}
 
       {app !== 'home' ? (
         <MobileApps

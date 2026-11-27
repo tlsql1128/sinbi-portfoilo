@@ -57,7 +57,43 @@
   }
 }
 
-/* Mobile-only identity lines — PC/tablet never enter this block for layout extras */
+/* Identity lines (all devices): the whole group fades out together after the role line appears. */
+.welcome-screen--copy .welcome-screen__group {
+  animation: welcome-fade var(--welcome-fade, 0.5s) ease-in-out var(--welcome-fade-delay, 4.3s) forwards;
+}
+
+/* Keep svg visible while the group fades (avoid double fade). */
+.welcome-screen--copy .welcome-screen__svg {
+  animation: none;
+  opacity: 1;
+}
+
+.welcome-screen__eyebrow,
+.welcome-screen__role {
+  /* PC + tablet (Flower intro background) */
+  color: #535572;
+  font-family: 'Pretendard', sans-serif;
+  font-weight: 500;
+  text-transform: uppercase;
+  word-break: keep-all;
+}
+
+.welcome-screen__eyebrow {
+  margin: 0 0 28px;
+  font-size: 14px;
+  letter-spacing: 3px;
+  line-height: 1.4;
+}
+
+.welcome-screen__role {
+  margin: 24px 0 0;
+  font-size: 14px;
+  letter-spacing: 2.5px;
+  line-height: 1.45;
+  opacity: 0;
+  animation: welcome-role-in var(--welcome-role-fade, 0.5s) ease-out var(--welcome-role-delay, 3.28s) forwards;
+}
+
 @media (max-width: 767px) {
   .welcome-screen {
     height: 100dvh;
@@ -68,42 +104,21 @@
     width: min(78vw, 320px);
   }
 
-  .welcome-screen--mobile .welcome-screen__group {
-    animation: welcome-fade var(--welcome-fade, 0.5s) ease-in-out var(--welcome-fade-delay, 4.3s) forwards;
-  }
-
-  /* Keep svg visible while the group fades (avoid double fade). */
-  .welcome-screen--mobile .welcome-screen__svg {
-    animation: none;
-    opacity: 1;
-  }
-
   .welcome-screen__eyebrow {
     margin: 0 0 22px;
     max-width: min(92vw, 320px);
-    color: #7a5f66;
-    font-family: 'Pretendard', sans-serif;
+    /* Mobile (Objet intro background) */
+    color: #69565c;
     font-size: 12px;
-    font-weight: 500;
     letter-spacing: 2px;
-    line-height: 1.4;
-    text-transform: uppercase;
-    word-break: keep-all;
   }
 
   .welcome-screen__role {
     margin: 18px 0 0;
     max-width: min(92vw, 320px);
-    color: #7a5f66;
-    font-family: 'Pretendard', sans-serif;
+    color: #69565c;
     font-size: 12px;
-    font-weight: 500;
     letter-spacing: 1.5px;
-    line-height: 1.45;
-    text-transform: uppercase;
-    word-break: keep-all;
-    opacity: 0;
-    animation: welcome-role-in var(--welcome-role-fade, 0.5s) ease-out var(--welcome-role-delay, 3.28s) forwards;
   }
 }
 
@@ -128,7 +143,7 @@
     opacity: 1;
   }
 
-  .welcome-screen--mobile .welcome-screen__group {
+  .welcome-screen--copy .welcome-screen__group {
     animation: none;
     opacity: 1;
   }

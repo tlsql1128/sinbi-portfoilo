@@ -229,6 +229,11 @@
     background-color 220ms ease;
 }
 
+/* Always-visible live-site button; only enabled for the tablet shell (responsive/tablet.css). */
+.project-hero-live-btn {
+  display: none;
+}
+
 .project-hero-mockup__live-icon {
   width: 16px;
   height: 16px;

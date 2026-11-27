@@ -3,6 +3,8 @@ import moAbout from '../assets/images/mo/mo-about.webp'
 import moProject from '../assets/images/mo/mo-project.webp'
 import { dockActions, type DockActionId } from '../data/dockActions'
 import { tools } from '../data/tools'
+import { openLocationGate } from '../intro/locationGate'
+import { whenHomeReady } from '../intro/whenHomeReady'
 import AboutWindow from '../components/HeroKV/AboutWindow'
 import KvWallpaper from '../components/HeroKV/KvWallpaper'
 import LeftRail from '../components/HeroKV/LeftRail'
@@ -60,8 +62,9 @@ function loadTabletWallpaperPrefs(): WallpaperPrefs {
 
 /**
  * Tablet home = latest PC HeroKV desktop without MenuBar, reflowed for 768–1024.
- * Coach + theme mode are tablet-only. Flow is remapped to Wave in-session only
- * so PC-stored ribbon prefs are not rewritten on open.
+ * Coach + theme mode are tablet-only. Flow is remapped to Flower in-session only
+ * so PC-stored ribbon prefs are not rewritten on open. First visit / invalid
+ * saved theme already fall back to Flower (WALLPAPER_DEFAULT_ID).
  */
 export default function TabletHome({ onChangeLanguage: _onChangeLanguage }: TabletHomeProps) {
   const [wallpaper, setWallpaper] = useState<WallpaperPrefs>(() => loadTabletWallpaperPrefs())
@@ -144,11 +147,23 @@ export default function TabletHome({ onChangeLanguage: _onChangeLanguage }: Tabl
   })
 
   useEffect(() => {
+    // Intro → coach → location prompt. No coach to show → location may start now.
+    if (hasTabletCoachDone()) {
+      openLocationGate()
+      return
+    }
     if (homeBlocked || themeMode) return
-    if (hasTabletCoachDone()) return
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const timer = window.setTimeout(() => setCoachOpen(true), reduce ? 160 : 780)
-    return () => window.clearTimeout(timer)
+    // Start as soon as the intro overlay is gone and the home is laid out.
+    // Probe real boxes only: `.kv-files` is `display: contents` on tablet (0×0 rect).
+    return whenHomeReady(
+      [
+        '.tablet-home .tool-dock',
+        '.tablet-home .kv-file--projects.kv-file--app',
+        '.tablet-home .kv-file--about.kv-file--app',
+      ],
+      () => setCoachOpen(true),
+      { delay: 120, onTimeout: openLocationGate },
+    )
   }, [homeBlocked, themeMode])
 
   const openProjects = (projectId?: string | null) => {
@@ -231,6 +246,7 @@ export default function TabletHome({ onChangeLanguage: _onChangeLanguage }: Tabl
             aboutSrc: moAbout,
             projectsLabel: 'Projects',
             aboutLabel: 'About Me',
+            hideLabels: true,
           }}
           onOpenProjects={() => openProjects()}
           onOpenAbout={openAbout}
@@ -256,7 +272,12 @@ export default function TabletHome({ onChangeLanguage: _onChangeLanguage }: Tabl
         onReplayCoach={replayCoach}
       />
 
-      {coachOpen ? <TabletCoachMarks onClose={() => setCoachOpen(false)} /> : null}
+      {coachOpen ? <TabletCoachMarks
+          onClose={() => {
+            setCoachOpen(false)
+            openLocationGate()
+          }}
+        /> : null}
 
       {(selectedTool || selectedAction) && origin ? (
         <ToolModal

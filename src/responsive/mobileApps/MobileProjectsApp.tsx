@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronLeft, ChevronRight, House, Search, ZoomIn } from 'lucide-react'
+import { ArrowUpRight, ChevronLeft, ChevronRight, House, Search, ZoomIn } from 'lucide-react'
 import {
   projectCategories,
   projects,
@@ -56,6 +56,19 @@ function ProjectDetailBody({
           <img src={project.heroImage || project.image} alt="" />
         )}
       </button>
+
+      {project.website ? (
+        <a
+          className="mo-case__live"
+          href={project.website}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Visit ${project.name} live website`}
+        >
+          VIEW LIVE SITE
+          <ArrowUpRight size={16} strokeWidth={2.2} aria-hidden="true" />
+        </a>
+      ) : null}
 
       <header className="mo-case__head">
         <p className="mo-case__cat">{categoryLabel(project.category)}</p>

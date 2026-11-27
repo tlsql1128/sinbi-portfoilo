@@ -14,7 +14,7 @@ interface StatusClusterProps {
   clockDateTime: string
 }
 
-function BatteryIcon({ level }: { level: number | null }) {
+export function BatteryIcon({ level }: { level: number | null }) {
   const BATTERY_FILL_MAX = 20.5
   const BATTERY_FILL_CAP = 0.85
   const ratio = level == null ? 0 : Math.min(BATTERY_FILL_CAP, Math.max(0, level))
@@ -73,7 +73,7 @@ function useSignalBars() {
   return bars
 }
 
-function WifiSignal() {
+export function WifiSignal() {
   const bars = useSignalBars()
 
   return (

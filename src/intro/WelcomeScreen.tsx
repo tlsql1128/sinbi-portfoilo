@@ -65,7 +65,7 @@ function writingFrames(path: SVGPathElement, role: string) {
 
 const HOLD_MS = 400
 const FADE_MS = 600
-/** Mobile: role fades in after handwriting, then brief hold before exit fade. */
+/** Role line fades in after handwriting (all devices), then brief hold before exit fade. */
 const MOBILE_ROLE_FADE_MS = 500
 const MOBILE_HOLD_MS = 500
 const MOBILE_FADE_MS = 500
@@ -92,7 +92,7 @@ export default function WelcomeScreen({ onDone }: WelcomeScreenProps) {
 
   const holdMs = mobile ? MOBILE_HOLD_MS : HOLD_MS
   const fadeMs = mobile ? MOBILE_FADE_MS : FADE_MS
-  const roleFadeMs = mobile ? MOBILE_ROLE_FADE_MS : 0
+  const roleFadeMs = MOBILE_ROLE_FADE_MS
   const fadeDelayMs = drawEndMs + roleFadeMs + holdMs
   const doneMs = fadeDelayMs + fadeMs
 
@@ -126,7 +126,7 @@ export default function WelcomeScreen({ onDone }: WelcomeScreenProps) {
 
   return (
     <section
-      className={`welcome-screen${mobile ? ' welcome-screen--mobile' : ''}`}
+      className={`welcome-screen welcome-screen--copy${mobile ? ' welcome-screen--mobile' : ''}`}
       aria-label="welcome"
     >
       <div
@@ -138,9 +138,7 @@ export default function WelcomeScreen({ onDone }: WelcomeScreenProps) {
           ['--welcome-role-fade' as string]: `${MOBILE_ROLE_FADE_MS / 1000}s`,
         }}
       >
-        {mobile ? (
-          <p className="welcome-screen__eyebrow">SINBI&apos;S PORTFOLIO · 2026</p>
-        ) : null}
+        <p className="welcome-screen__eyebrow">SINBI&apos;S PORTFOLIO · 2026</p>
 
         <svg
           ref={svgRef}
@@ -181,9 +179,7 @@ export default function WelcomeScreen({ onDone }: WelcomeScreenProps) {
           ))}
         </svg>
 
-        {mobile ? (
-          <p className="welcome-screen__role">UI/UX DESIGNER · WEB DESIGNER</p>
-        ) : null}
+        <p className="welcome-screen__role">UI/UX DESIGNER · WEB DESIGNER</p>
       </div>
     </section>
   )

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLocationGate } from '../../intro/locationGate'
 import './Widgets.css'
 import {
   describeWeather,
@@ -83,8 +84,11 @@ export default function WeatherWidget() {
   const [status, setStatus] = useState<Status>('loading')
   const [weather, setWeather] = useState<WeatherSnapshot | null>(null)
   const [now, setNow] = useState(() => Date.now())
+  // Intro → coach marks → location prompt: wait until the coach is done.
+  const locationAllowed = useLocationGate()
 
   useEffect(() => {
+    if (!locationAllowed) return
     if (!navigator.geolocation) {
       setStatus('denied')
       return
@@ -140,7 +144,7 @@ export default function WeatherWidget() {
       cancelled = true
       window.clearInterval(timer)
     }
-  }, [])
+  }, [locationAllowed])
 
   if (status !== 'ready' || !weather) {
     const message =

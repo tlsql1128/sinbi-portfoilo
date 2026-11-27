@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Info, Play, Search, X } from 'lucide-react'
 import {
   filterGalleryByProject,
   filterGalleryItems,
+  galleryItemLabel,
   galleryItems,
   searchGalleryItems,
   type GalleryFilter,
@@ -251,7 +252,7 @@ export default function GalleryPanel({ onCloseModal }: GalleryPanelProps) {
                   type="button"
                   className="gallery__cell"
                   onClick={() => openItem(item)}
-                  aria-label={item.title}
+                  aria-label={galleryItemLabel(item)}
                 >
                   {item.type === 'video' ? (
                     <GalleryVideoThumb src={item.src} poster={item.thumbnail || undefined} />
@@ -313,9 +314,8 @@ function DetailView({
           <ChevronLeft size={18} strokeWidth={2} />
           <span>Back</span>
         </button>
-        <h2 id="tool-modal-title" className="gallery-detail__title">
-          {item.title}
-        </h2>
+        {/* Stored file names are not shown to visitors; keep the slot empty so the header layout is unchanged. */}
+        <h2 id="tool-modal-title" className="gallery-detail__title" aria-label="Gallery" />
         <div className="gallery-detail__actions">
           <button
             type="button"
@@ -336,7 +336,6 @@ function DetailView({
               >
                 <X size={12} strokeWidth={2} />
               </button>
-              <p className="gallery-detail__info-title">{item.title}</p>
               <dl className="gallery-detail__info-list">
                 <div>
                   <dt>Project</dt>
@@ -375,7 +374,7 @@ function DetailView({
             key={item.id}
             className="gallery-detail__media"
             src={item.src}
-            alt={item.title}
+            alt={galleryItemLabel(item, index + 1)}
             draggable={false}
           />
         )}

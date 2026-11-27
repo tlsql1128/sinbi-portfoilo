@@ -18,6 +18,16 @@
   /* iPadOS-style home apps (mo-project / mo-about), larger than dock */
   --tablet-folder: clamp(80px, 11vw, 96px);
   --tablet-content-max: calc(var(--tablet-widget-w) * 2 + var(--tablet-gap));
+  /*
+    Room for the square music widget (top of player row → just above the dock).
+    Portrait grid is top-aligned; landscape overrides --tablet-row3-top (grid is centered there).
+  */
+  --tablet-status-h: calc(max(8px, env(safe-area-inset-top, 0px)) + 28px);
+  --tablet-ui-pt: clamp(28px, 5vh, 56px);
+  --tablet-row3-top: calc(
+    var(--tablet-status-h) + var(--tablet-ui-pt) + var(--tablet-row) * 2 + var(--tablet-gap) * 2
+  );
+  --tablet-player-room: calc(100dvh - var(--tablet-row3-top) - 112px);
   --kv-glass-fill: rgba(255, 255, 255, 0.26);
   --kv-glass-blur: blur(12px) saturate(100%);
   --kv-glass-border: rgba(255, 255, 255, 0.52);
@@ -238,6 +248,16 @@
   color: #5c3f42;
 }
 
+/* Clock + date share one text style (the date used to be 13px / 500). Color, gap and baseline stay as-is. */
+.tablet-home__status .touch-status__time,
+.tablet-home__status .touch-status__date {
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
 /* —— Grid shell: iPad-like, top-weighted, no stretch fill —— */
 
 .tablet-home__ui {
@@ -355,12 +375,47 @@
   justify-self: stretch;
 }
 
+/*
+  Music widget is a square. It starts at the top of the player row (same top as before) and
+  grows downward past that row without changing grid tracks. Width = calendar width, but never
+  taller than the room above the dock (matters in landscape / short screens).
+*/
+.tablet-home .kv-snapshot-wrap:has(.kv-player) {
+  width: min(100%, max(var(--tablet-player-room), 160px)) !important;
+  height: auto;
+  align-self: start;
+  justify-self: center;
+}
+
 .tablet-home .kv-file--projects {
   grid-area: projects;
 }
 
 .tablet-home .kv-file--about {
   grid-area: about;
+}
+
+/*
+  Apps group: Projects + About Me are one flex group (fixed 28px gap) centered across the
+  projects/about grid area (right half of the player row). `.kv-files` used to be
+  `display: contents`, so each icon was centered alone in its own wide column.
+*/
+.tablet-home .kv-files.kv-files--apps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  grid-row: projects;
+  grid-column: projects-start / about-end;
+  align-self: center;
+  height: var(--tablet-row);
+  pointer-events: none;
+}
+
+.tablet-home .kv-files--apps .kv-file {
+  width: auto;
+  flex: 0 0 auto;
+  pointer-events: auto;
 }
 
 .tablet-home .kv-file {
@@ -390,7 +445,36 @@
   object-fit: cover;
   object-position: center;
   display: block;
-  filter: drop-shadow(0 8px 14px rgba(40, 32, 48, 0.22));
+  /*
+    No CSS drop-shadow: the app icon artwork already carries its own 3D shadow, and a second
+    filter shadow painted a translucent box behind the tile (it also traced the image's faint
+    alpha halo). Hover/active/focus included so PC `.kv-file:hover … img` filter cannot return.
+  */
+  filter: none;
+}
+
+.tablet-home .kv-file--app,
+.tablet-home .kv-file--app:hover,
+.tablet-home .kv-file--app:active,
+.tablet-home .kv-file--app:focus,
+.tablet-home .kv-file--app .kv-file__icon {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.tablet-home .kv-file--app:hover .kv-file__icon img,
+.tablet-home .kv-file--app:active .kv-file__icon img,
+.tablet-home .kv-file--app:focus .kv-file__icon img,
+.tablet-home .kv-file--app:focus-visible .kv-file__icon img {
+  filter: none;
+}
+
+/* Caption text is removed on tablet; keep its box so the icons do not shift. */
+.tablet-home .kv-file__label:empty {
+  min-height: 1.2em;
 }
 
 .tablet-home .kv-file__label {
@@ -519,71 +603,77 @@
   Music widget: one Wave-style full layout on every tablet theme.
   Theme may only tint colors (ProjectTheme / glass vars) — not structure.
 */
+/*
+  Square (1:1) vertical layout, width = calendar width:
+    [ image (contain) ] / title / kind … 01 / 06 / progress / controls
+  The wrapper (`.kv-snapshot-wrap`) owns the square size; the image row absorbs any height change,
+  so different project image ratios never resize the widget.
+*/
 .tablet-home .kv-player {
   width: 100%;
-  height: 100%;
+  height: auto;
   max-height: none;
   min-height: 0;
-  aspect-ratio: auto;
-  padding: 6px 10px;
+  aspect-ratio: 1 / 1;
+  padding: clamp(12px, 1.8vw, 16px);
   display: grid;
-  grid-template-columns: clamp(72px, 11vw, 96px) minmax(0, 1fr);
-  grid-template-rows: auto auto auto auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto auto auto;
   align-items: center;
-  column-gap: 10px;
-  row-gap: 3px;
+  row-gap: clamp(6px, 1vw, 9px);
   overflow: hidden;
   box-sizing: border-box;
 }
 
 .tablet-home .kv-player__art {
   grid-column: 1;
-  grid-row: 1 / -1;
-  align-self: center;
+  grid-row: 1;
+  align-self: stretch;
   min-width: 0;
   min-height: 0;
-  height: 100%;
+  width: 100%;
+  height: auto;
 }
 
 .tablet-home .kv-player__art-btn {
   width: 100%;
   height: 100%;
-  max-height: calc(var(--tablet-row) - 12px);
-  aspect-ratio: 1;
+  max-height: none;
+  aspect-ratio: auto;
   border-radius: 12px;
   overflow: hidden;
 }
 
 .tablet-home .kv-player__art img {
+  max-width: 100%;
+  max-height: 100%;
   width: 100%;
   height: 100%;
-  max-height: calc(var(--tablet-row) - 12px);
-  object-fit: cover;
+  object-fit: contain;
   border-radius: 12px;
 }
 
-.tablet-home .kv-player__copy,
-.tablet-home .kv-player__track,
-.tablet-home .kv-player__times,
-.tablet-home .kv-player__controls {
-  grid-column: 2;
-  min-width: 0;
-}
-
 .tablet-home .kv-player__copy {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 10px;
+  row-gap: 4px;
+  align-items: baseline;
 }
 
+/* Title spans the full row; kind (left) and count (right) share the next row. */
 .tablet-home .kv-player__titles {
-  min-width: 0;
-  width: 100%;
+  display: contents;
 }
 
 .tablet-home .kv-player__title {
-  font-size: clamp(13px, 1.6vw, 15px);
+  grid-column: 1 / -1;
+  grid-row: 1;
+  font-size: clamp(14px, 1.8vw, 16px);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -591,7 +681,18 @@
 
 .tablet-home .kv-player__kind,
 .tablet-home .kv-player__count {
-  font-size: clamp(9px, 1.15vw, 10px);
+  grid-row: 2;
+  margin: 0;
+  font-size: clamp(10px, 1.3vw, 11px);
+}
+
+.tablet-home .kv-player__kind {
+  grid-column: 1;
+}
+
+.tablet-home .kv-player__count {
+  grid-column: 2;
+  justify-self: end;
 }
 
 .tablet-home .kv-player__times {
@@ -599,24 +700,33 @@
 }
 
 .tablet-home .kv-player__track {
+  grid-column: 1;
+  grid-row: 3;
+  min-width: 0;
   width: 100%;
-  margin: 1px 0 0;
+  margin: 0;
 }
 
 .tablet-home .kv-player__controls {
-  justify-content: flex-start;
-  gap: 10px;
-  height: 32px;
+  grid-column: 1;
+  grid-row: 4;
+  min-width: 0;
+  justify-content: center;
+  gap: clamp(18px, 3vw, 26px);
+  height: 36px;
+  margin-top: 0;
 }
 
 .tablet-home .kv-player__controls button {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
+  flex-basis: 36px;
 }
 
 .tablet-home .kv-player__controls .kv-player__play {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
+  flex-basis: 40px;
 }
 
 /* —— Dock —— */
@@ -667,9 +777,99 @@
   display: none;
 }
 
+/* Project detail — touch: no hover overlay / corner arrow; use an always-visible button under the image. */
+.tablet-home .project-hero-mockup.is-live {
+  pointer-events: none;
+}
+
+.tablet-home .project-hero-mockup.is-live::after,
+.tablet-home .project-hero-mockup__cue,
+.tablet-home .project-hero-mockup__live {
+  display: none;
+}
+
+.tablet-home .project-hero-live-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  min-height: 48px;
+  margin: 16px auto 0;
+  padding: 0 24px;
+  border: 1px solid rgba(60, 48, 44, 0.1);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(50, 35, 30, 0.08);
+  color: var(--project-accent-text, var(--project-accent));
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tablet-home .project-hero-live-btn svg,
+.tablet-home .project-hero-live-btn__icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.tablet-home .project-hero-live-btn:active {
+  transform: scale(0.98);
+}
+
+.tablet-home .project-hero-live-btn:focus-visible {
+  outline: 2px solid var(--project-accent);
+  outline-offset: 2px;
+}
+
 .tablet-home .projects-window__frame {
   width: min(960px, calc(100vw - 32px));
   height: min(780px, calc(100dvh - 32px));
+}
+
+/*
+  About Me (tablet): no sidebar, two-column profile.
+  `.about-window .projects-window__sidebar { display: flex }` in AboutWindow.css beats the
+  generic "hide sidebar ≤980px" rule, so the PC sidebar leaked into tablet. Remove it entirely
+  (no width, border or padding) so the main pane gets the space.
+*/
+.tablet-home .about-window .projects-window__sidebar {
+  display: none;
+}
+
+/* Profile: text ~65% | image ~35%, top aligned, CSS grid (no absolute positioning). */
+.tablet-home .about-profile {
+  grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
+  column-gap: 28px;
+  align-items: start;
+}
+
+.tablet-home .about-profile__media {
+  width: 100%;
+  max-width: none;
+  aspect-ratio: auto;
+  justify-self: stretch;
+  align-self: start;
+}
+
+/* Keep the photo's own ratio — no crop, no stretch. */
+.tablet-home .about-profile__media img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.tablet-home .about-profile__placeholder {
+  aspect-ratio: 4 / 5;
 }
 
 .tablet-home .tool-modal__window {
@@ -708,6 +908,13 @@
     --tablet-widget-w: clamp(180px, 22vw, 260px);
     --tablet-row: clamp(100px, 22vh, 130px);
     --tablet-folder: clamp(80px, 12vh, 96px);
+    --tablet-ui-pt: clamp(16px, 4vh, 36px);
+    /* landscape grid is vertically centered between status bar and bottom padding (108px) */
+    --tablet-row3-top: calc(
+      var(--tablet-status-h) + var(--tablet-ui-pt) +
+        (100dvh - var(--tablet-status-h) - var(--tablet-ui-pt) - 108px - var(--tablet-row) * 3 - var(--tablet-gap) * 2) / 2 +
+        var(--tablet-row) * 2 + var(--tablet-gap) * 2
+    );
   }
 
   .tablet-home__ui {
@@ -731,6 +938,10 @@
   .tablet-home {
     --tablet-row: clamp(88px, 20vh, 112px);
     --tablet-folder: clamp(76px, 14vh, 90px);
+    /* grid is top-aligned (scrollable) in this short landscape case */
+    --tablet-row3-top: calc(
+      var(--tablet-status-h) + var(--tablet-ui-pt) + var(--tablet-row) * 2 + var(--tablet-gap) * 2
+    );
   }
 
   .tablet-home__ui {
@@ -744,6 +955,7 @@
   .tablet-home {
     --tablet-row: clamp(108px, 14.5vh, 128px);
     --tablet-folder: clamp(80px, 10.5vw, 92px);
+    --tablet-ui-pt: clamp(16px, 3vh, 28px);
   }
 
   .tablet-home__ui {

@@ -3,6 +3,7 @@ import { MoreHorizontal, Play, Search } from 'lucide-react'
 import {
   filterGalleryByProject,
   filterGalleryItems,
+  galleryItemLabel,
   galleryItems,
   type GalleryFilter,
   type GalleryItem,
@@ -168,7 +169,7 @@ export default function MobileGalleryApp({ onClose }: MobileGalleryAppProps) {
         {active ? (
           <MobileMediaViewer
             src={active.src}
-            alt={active.title}
+            alt={galleryItemLabel(active, activeIndex + 1)}
             type={active.type === 'video' ? 'video' : 'image'}
             poster={active.thumbnail || undefined}
             counter={`${activeIndex + 1} / ${viewerList.length}`}
@@ -317,7 +318,7 @@ export default function MobileGalleryApp({ onClose }: MobileGalleryAppProps) {
       {active ? (
         <MobileMediaViewer
           src={active.src}
-          alt={active.title}
+          alt={galleryItemLabel(active, activeIndex + 1)}
           type={active.type === 'video' ? 'video' : 'image'}
           poster={active.thumbnail || undefined}
           counter={`${activeIndex + 1} / ${viewerList.length}`}

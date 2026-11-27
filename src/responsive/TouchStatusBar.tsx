@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { BatteryIcon, WifiSignal } from '../components/MenuBar/StatusCluster.tsx'
+import { useBatteryStatus } from '../components/MenuBar/useDeviceStatus.ts'
 
 function formatTime(date: Date) {
   return date.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })
@@ -18,6 +20,8 @@ type TouchStatusBarProps = {
 
 export default function TouchStatusBar({ showDate = false }: TouchStatusBarProps) {
   const [now, setNow] = useState(() => new Date())
+  const battery = useBatteryStatus()
+  const percent = battery.supported && battery.level != null ? Math.round(battery.level * 100) : null
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 30_000)
@@ -31,8 +35,9 @@ export default function TouchStatusBar({ showDate = false }: TouchStatusBarProps
         {showDate ? <span className="touch-status__date">{formatDate(now)}</span> : null}
       </span>
       <span className="touch-status__glyphs">
-        <span className="touch-status__wifi" />
-        <span className="touch-status__battery" />
+        <WifiSignal />
+        {percent != null ? <span className="touch-status__percent">{percent}%</span> : null}
+        <BatteryIcon level={battery.level ?? 1} />
       </span>
     </div>
   )

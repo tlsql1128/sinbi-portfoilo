@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
-import introImage from '../assets/images/intro/intro.png'
+import { useCallback, useEffect, useState, type CSSProperties } from 'react'
+import introImage from '../assets/images/intro/in.webp'
+import introImageMobile from '../assets/images/intro/mo-in.webp'
 import ResponsiveShell from '../responsive/ResponsiveShell'
 import { DEVICE_MOBILE_MAX } from '../responsive/useDeviceType'
 import type { Language } from '../i18n/translations'
@@ -48,6 +49,8 @@ export default function SiteShell() {
     if (!leaving) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const timer = window.setTimeout(() => {
+      // Persist "intro done" only after the intro actually played and faded out.
+      markIntroDone()
       setCover(null)
       setLeaving(false)
     }, reduce ? 0 : 700)
@@ -61,7 +64,6 @@ export default function SiteShell() {
 
   const finish = useCallback(
     (language: Language) => {
-      markIntroDone()
       setLanguage(language)
       setDesktopOn(true)
       setLeaving(true)
@@ -94,7 +96,12 @@ export default function SiteShell() {
       {cover ? (
         <div
           className={`intro-overlay${leaving ? ' is-leaving' : ''}`}
-          style={{ backgroundImage: `url(${introImage})` }}
+          style={
+            {
+              '--intro-bg': `url(${introImage})`,
+              '--intro-bg-mobile': `url(${introImageMobile})`,
+            } as CSSProperties
+          }
         >
           {cover === 'welcome' ? (
             <WelcomeScreen key={welcomeKey} onDone={showLanguage} />

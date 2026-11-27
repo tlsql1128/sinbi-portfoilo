@@ -294,6 +294,54 @@
   justify-content: flex-start;
 }
 
+/* Label row + opt-in locate button (geolocation only on tap) */
+.mw-weather__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mw-weather__head .mw-card__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mw-weather__locate {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: -6px -6px -6px 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--touch-muted);
+  opacity: 0.8;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mw-weather__locate.is-on {
+  color: var(--widget-accent);
+  opacity: 1;
+}
+
+.mw-weather__locate.is-failed {
+  opacity: 0.45;
+}
+
+.mw-weather__locate:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .mw-weather__message {
   margin: auto 0;
   font-family: 'Pretendard', sans-serif;

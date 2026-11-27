@@ -70,32 +70,61 @@
   letter-spacing: -0.01em;
 }
 
+/* Wi-Fi / battery reuse the desktop menu-bar SVGs (StatusCluster); color follows currentColor. */
 .touch-status__glyphs {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
+  line-height: 1;
 }
 
-.touch-status__wifi,
-.touch-status__battery {
-  display: inline-block;
-  background: currentColor;
-  opacity: 0.75;
+.touch-status__glyphs svg {
+  display: block;
+  flex: 0 0 auto;
 }
 
-.touch-status__wifi {
-  width: 15px;
-  height: 11px;
-  clip-path: polygon(0 100%, 50% 0, 100% 100%);
-  opacity: 0.35;
-  border-radius: 1px;
+.touch-status__glyphs .menu-bar__wifi {
+  width: 18px;
+  height: 18px;
 }
 
-.touch-status__battery {
-  width: 22px;
-  height: 10px;
-  border-radius: 3px;
-  opacity: 0.45;
+.touch-status__glyphs .menu-bar__battery {
+  width: 26px;
+  height: 12px;
+}
+
+.touch-status__glyphs .menu-bar__battery-shell {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.15;
+  opacity: 0.55;
+}
+
+.touch-status__glyphs .menu-bar__battery-cap,
+.touch-status__glyphs .menu-bar__battery-fill {
+  fill: currentColor;
+}
+
+.touch-status__glyphs .menu-bar__wifi-arc {
+  opacity: 1;
+  transition: opacity 200ms ease;
+}
+
+.touch-status__glyphs .menu-bar__wifi-arc.is-off {
+  opacity: 0;
+}
+
+.touch-status__percent {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .touch-status__glyphs .menu-bar__wifi-arc {
+    transition: none;
+  }
 }
 
 .touch-theme {
